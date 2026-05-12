@@ -16,19 +16,23 @@ import { createClient } from '@/lib/supabase/client'
 import type { Form, Question, QuestionType } from '@/lib/types'
 import toast from 'react-hot-toast'
 import {
-  ArrowLeft, Plus, ExternalLink, Copy, GripVertical, ChevronDown,
+  ArrowLeft, Plus, ExternalLink, GripVertical, ChevronDown,
   Type, AlignLeft, List, AtSign, Hash, Star, ToggleLeft,
-  Trash2, Check, Loader2,
+  Trash2, Check, Loader2, Palette, LayoutList, Share2,
 } from 'lucide-react'
+import DesignPanel from './DesignPanel'
+import EmbedModal from './EmbedModal'
+import type { FormDesign } from '@/lib/design'
+import { parseDesign, getBgStyle, getButtonRadius, getContrastColor, getThemeTokens, loadGoogleFont } from '@/lib/design'
 
 const QTYPES: { type: QuestionType; label: string; icon: React.ElementType }[] = [
-  { type: 'short_text',      label: 'Short Text',     icon: Type },
-  { type: 'long_text',       label: 'Long Text',      icon: AlignLeft },
+  { type: 'short_text',      label: 'Short Text',      icon: Type },
+  { type: 'long_text',       label: 'Long Text',       icon: AlignLeft },
   { type: 'multiple_choice', label: 'Multiple Choice', icon: List },
-  { type: 'email',           label: 'Email',          icon: AtSign },
-  { type: 'number',          label: 'Number',         icon: Hash },
-  { type: 'rating',          label: 'Rating',         icon: Star },
-  { type: 'yes_no',          label: 'Yes / No',       icon: ToggleLeft },
+  { type: 'email',           label: 'Email',           icon: AtSign },
+  { type: 'number',          label: 'Number',          icon: Hash },
+  { type: 'rating',          label: 'Rating',          icon: Star },
+  { type: 'yes_no',          label: 'Yes / No',        icon: ToggleLeft },
 ]
 
 function typeLabel(t: QuestionType) { return QTYPES.find(x => x.type === t)?.label ?? t }
@@ -72,6 +76,9 @@ export default function BuilderClient({ form, initialQuestions }: { form: Form; 
   const [showTypeMenu, setShowTypeMenu] = useState(false)
   const [adding, setAdding] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [sidebarTab, setSidebarTab] = useState<'questions' | 'design'>('questions')
+  const [design, setDesign] = useState<FormDesign>(() => parseDesign(form.design))
+  const [showEmbed, setShowEmbed] = useState(false)
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const selected = questions.find(q => q.id === selectedId) ?? null
@@ -87,6 +94,12 @@ export default function BuilderClient({ form, initialQuestions }: { form: Form; 
     debounceSave(async () => { await supabase.from('forms').update({ title: val }).eq('id', form.id) })
   }
 
+  function handleDesignChange(d: FormDesign) {
+    setDesign(d)
+    loadGoogleFont(d.font)
+    debounceSave(async () => { await supabase.from('forms').update({ design: d as unknown as Record<string, unknown> }).eq('id', form.id) })
+  }
+
   async function addQuestion(type: QuestionType) {
     setAdding(true); setShowTypeMenu(false)
     const { data, error } = await supabase.from('questions').insert({
@@ -97,6 +110,7 @@ export default function BuilderClient({ form, initialQuestions }: { form: Form; 
     if (error) { toast.error('Failed to add question'); setAdding(false); return }
     setQuestions(prev => [...prev, data as Question])
     setSelectedId(data.id)
+    setSidebarTab('questions')
     setAdding(false)
   }
 
@@ -138,93 +152,219 @@ export default function BuilderClient({ form, initialQuestions }: { form: Form; 
     ))
   }
 
-  function copyLink() {
-    navigator.clipboard.writeText(`${window.location.origin}/f/${form.slug}`)
-    toast.success('Link copied!')
-  }
+  return (
+    <>
+      <div className="h-screen bg-[#0f0f0f] flex flex-col overflow-hidden">
+        {/* Top bar */}
+        <header className="h-14 border-b border-[#1a1a1a] flex items-center px-4 gap-3 flex-shrink-0">
+          <Link href="/dashboard" className="p-2 text-[#666] hover:text-white hover:bg-[#1a1a1a] rounded-lg transition-colors">
+            <ArrowLeft className="w-4 h-4" />
+          </Link>
+          <input
+            value={title} onChange={e => handleTitleChange(e.target.value)}
+            className="bg-transparent text-sm font-semibold text-white flex-1 min-w-0 focus:outline-none placeholder:text-[#444]"
+            placeholder="Form title…"
+          />
+          <div className="flex items-center gap-2 ml-auto">
+            {saving && <span className="text-xs text-[#555] flex items-center gap-1"><Loader2 className="w-3 h-3 animate-spin" />Saving</span>}
+            <button onClick={() => setShowEmbed(true)}
+              className="flex items-center gap-1.5 text-xs text-[#888] hover:text-white bg-[#1a1a1a] hover:bg-[#222] border border-[#2a2a2a] px-3 py-2 rounded-lg transition-colors">
+              <Share2 className="w-3.5 h-3.5" /> Share &amp; Embed
+            </button>
+            <Link href={`/f/${form.slug}`} target="_blank"
+              className="flex items-center gap-1.5 text-xs text-black font-semibold bg-[#facc15] hover:bg-[#fbbf24] px-3 py-2 rounded-lg transition-colors">
+              <ExternalLink className="w-3.5 h-3.5" /> Preview
+            </Link>
+          </div>
+        </header>
+
+        <div className="flex flex-1 overflow-hidden">
+          {/* Sidebar */}
+          <aside className="w-60 border-r border-[#1a1a1a] flex flex-col overflow-hidden flex-shrink-0">
+            {/* Tab switcher */}
+            <div className="flex border-b border-[#1a1a1a] flex-shrink-0">
+              <button onClick={() => setSidebarTab('questions')}
+                className={`flex items-center gap-1.5 flex-1 justify-center py-2.5 text-xs font-medium transition-colors border-b-2 ${
+                  sidebarTab === 'questions' ? 'border-[#facc15] text-[#facc15]' : 'border-transparent text-[#666] hover:text-white'
+                }`}>
+                <LayoutList className="w-3.5 h-3.5" /> Questions
+              </button>
+              <button onClick={() => setSidebarTab('design')}
+                className={`flex items-center gap-1.5 flex-1 justify-center py-2.5 text-xs font-medium transition-colors border-b-2 ${
+                  sidebarTab === 'design' ? 'border-[#facc15] text-[#facc15]' : 'border-transparent text-[#666] hover:text-white'
+                }`}>
+                <Palette className="w-3.5 h-3.5" /> Design
+              </button>
+            </div>
+
+            {sidebarTab === 'questions' ? (
+              <>
+                <div className="p-3 border-b border-[#1a1a1a] relative flex-shrink-0">
+                  <button onClick={() => setShowTypeMenu(v => !v)} disabled={adding}
+                    className="w-full flex items-center justify-center gap-2 bg-[#facc15] text-black text-xs font-bold px-3 py-2.5 rounded-xl hover:bg-[#fbbf24] transition-colors disabled:opacity-60">
+                    {adding ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+                    Add question <ChevronDown className="w-3 h-3 ml-auto" />
+                  </button>
+                  <AnimatePresence>
+                    {showTypeMenu && (
+                      <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.12 }}
+                        className="absolute top-full left-3 right-3 mt-1 bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl overflow-hidden shadow-2xl z-50">
+                        {QTYPES.map(({ type, label, icon: Icon }) => (
+                          <button key={type} onClick={() => addQuestion(type)}
+                            className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[#bbb] hover:bg-[#252525] hover:text-white transition-colors text-left">
+                            <Icon className="w-3.5 h-3.5 text-[#555]" />{label}
+                          </button>
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+                <div className="flex-1 overflow-y-auto p-2">
+                  {questions.length === 0 ? (
+                    <p className="text-xs text-[#444] text-center py-8 px-2">Add your first question above</p>
+                  ) : (
+                    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                      <SortableContext items={questions.map(q => q.id)} strategy={verticalListSortingStrategy}>
+                        <div className="space-y-0.5">
+                          {questions.map(q => (
+                            <SortableItem key={q.id} q={q}
+                              selected={selectedId === q.id}
+                              onSelect={() => setSelectedId(q.id)}
+                              onDelete={() => deleteQuestion(q.id)}
+                            />
+                          ))}
+                        </div>
+                      </SortableContext>
+                    </DndContext>
+                  )}
+                </div>
+              </>
+            ) : (
+              <DesignPanel design={design} onChange={handleDesignChange} />
+            )}
+          </aside>
+
+          {/* Main content */}
+          <main className="flex-1 overflow-hidden flex">
+            {sidebarTab === 'questions' ? (
+              <div className="flex-1 overflow-y-auto bg-[#0d0d0d]">
+                {selected ? (
+                  <QuestionEditor key={selected.id} question={selected} onChange={c => updateQuestion(selected.id, c)} />
+                ) : (
+                  <div className="flex flex-col items-center justify-center h-full text-center p-8 text-[#444]">
+                    <Type className="w-10 h-10 mb-3 opacity-30" />
+                    <p className="text-sm">{questions.length === 0 ? 'Add a question to get started' : 'Select a question'}</p>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <DesignPreview design={design} questions={questions} formTitle={title} />
+            )}
+          </main>
+        </div>
+      </div>
+
+      <AnimatePresence>
+        {showEmbed && (
+          <EmbedModal form={{ ...form, design: design as unknown as Record<string, unknown> }} onClose={() => setShowEmbed(false)} />
+        )}
+      </AnimatePresence>
+    </>
+  )
+}
+
+function DesignPreview({ design, questions, formTitle }: { design: FormDesign; questions: Question[]; formTitle: string }) {
+  const tokens = getThemeTokens(design.theme)
+  const btnRadius = getButtonRadius(design.buttonStyle)
+  const accentContrast = getContrastColor(design.accent)
+  const bgStyle = getBgStyle(design)
+  const isImageBg = design.bg.type === 'image' && design.bg.imageUrl
+
+  const previewQuestion = questions[0] ?? null
 
   return (
-    <div className="h-screen bg-[#0f0f0f] flex flex-col overflow-hidden">
-      {/* Top bar */}
-      <header className="h-14 border-b border-[#1a1a1a] flex items-center px-4 gap-3 flex-shrink-0">
-        <Link href="/dashboard" className="p-2 text-[#666] hover:text-white hover:bg-[#1a1a1a] rounded-lg transition-colors">
-          <ArrowLeft className="w-4 h-4" />
-        </Link>
-        <input
-          value={title} onChange={e => handleTitleChange(e.target.value)}
-          className="bg-transparent text-sm font-semibold text-white flex-1 min-w-0 focus:outline-none placeholder:text-[#444]"
-          placeholder="Form title…"
-        />
-        <div className="flex items-center gap-2 ml-auto">
-          {saving && <span className="text-xs text-[#555] flex items-center gap-1"><Loader2 className="w-3 h-3 animate-spin" />Saving</span>}
-          <button onClick={copyLink}
-            className="flex items-center gap-1.5 text-xs text-[#888] hover:text-white bg-[#1a1a1a] hover:bg-[#222] border border-[#2a2a2a] px-3 py-2 rounded-lg transition-colors">
-            <Copy className="w-3.5 h-3.5" /> Copy link
-          </button>
-          <Link href={`/f/${form.slug}`} target="_blank"
-            className="flex items-center gap-1.5 text-xs text-black font-semibold bg-[#facc15] hover:bg-[#fbbf24] px-3 py-2 rounded-lg transition-colors">
-            <ExternalLink className="w-3.5 h-3.5" /> Preview
-          </Link>
-        </div>
-      </header>
-
-      <div className="flex flex-1 overflow-hidden">
-        {/* Sidebar */}
-        <aside className="w-60 border-r border-[#1a1a1a] flex flex-col overflow-hidden flex-shrink-0">
-          <div className="p-3 border-b border-[#1a1a1a] relative">
-            <button onClick={() => setShowTypeMenu(v => !v)} disabled={adding}
-              className="w-full flex items-center justify-center gap-2 bg-[#facc15] text-black text-xs font-bold px-3 py-2.5 rounded-xl hover:bg-[#fbbf24] transition-colors disabled:opacity-60">
-              {adding ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
-              Add question <ChevronDown className="w-3 h-3 ml-auto" />
-            </button>
-            <AnimatePresence>
-              {showTypeMenu && (
-                <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.12 }}
-                  className="absolute top-full left-3 right-3 mt-1 bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl overflow-hidden shadow-2xl z-50">
-                  {QTYPES.map(({ type, label, icon: Icon }) => (
-                    <button key={type} onClick={() => addQuestion(type)}
-                      className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[#bbb] hover:bg-[#252525] hover:text-white transition-colors text-left">
-                      <Icon className="w-3.5 h-3.5 text-[#555]" />{label}
-                    </button>
-                  ))}
-                </motion.div>
-              )}
-            </AnimatePresence>
+    <div className="flex-1 overflow-hidden flex flex-col bg-[#0a0a0a]">
+      <div className="px-4 py-3 border-b border-[#1a1a1a] flex items-center gap-2">
+        <span className="text-xs text-[#555]">Live preview</span>
+        <span className="text-xs text-[#333]">—</span>
+        <span className="text-xs text-[#444]">{design.font} · {design.theme} · {design.buttonStyle}</span>
+      </div>
+      <div className="flex-1 overflow-hidden relative" style={{ fontFamily: `'${design.font}', sans-serif` }}>
+        <div className="absolute inset-0"
+          style={isImageBg
+            ? { backgroundImage: bgStyle as string, backgroundSize: 'cover', backgroundPosition: 'center' }
+            : { background: bgStyle }
+          }>
+          {/* Progress bar */}
+          <div className="h-1 w-full" style={{ background: tokens.border }}>
+            <div className="h-full w-1/3 rounded-full" style={{ background: design.accent }} />
           </div>
 
-          <div className="flex-1 overflow-y-auto p-2">
-            {questions.length === 0 ? (
-              <p className="text-xs text-[#444] text-center py-8 px-2">Add your first question above</p>
-            ) : (
-              <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                <SortableContext items={questions.map(q => q.id)} strategy={verticalListSortingStrategy}>
-                  <div className="space-y-0.5">
-                    {questions.map(q => (
-                      <SortableItem key={q.id} q={q}
-                        selected={selectedId === q.id}
-                        onSelect={() => setSelectedId(q.id)}
-                        onDelete={() => deleteQuestion(q.id)}
-                      />
+          <div className="flex flex-col items-center justify-center h-full px-8 pb-20">
+            {previewQuestion ? (
+              <div className="w-full max-w-lg">
+                {previewQuestion.description && (
+                  <p className="text-sm mb-4" style={{ color: tokens.textMuted }}>{previewQuestion.description}</p>
+                )}
+                <h2 className="text-2xl font-bold leading-tight mb-8" style={{ color: tokens.text }}>
+                  {previewQuestion.title || <span style={{ color: tokens.border }}>Untitled question</span>}
+                  {previewQuestion.required && <span className="ml-1" style={{ color: design.accent }}>*</span>}
+                </h2>
+                {previewQuestion.type === 'multiple_choice' ? (
+                  <div className="space-y-3">
+                    {(previewQuestion.options ?? []).slice(0, 3).map((opt, i) => (
+                      <div key={i} className="flex items-center gap-4 p-4 rounded-xl border-2 text-left"
+                        style={{ borderColor: i === 0 ? design.accent : tokens.border, background: i === 0 ? `${design.accent}15` : 'transparent', color: i === 0 ? design.accent : tokens.text }}>
+                        <span className="w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-bold flex-shrink-0"
+                          style={{ borderColor: i === 0 ? design.accent : tokens.border, background: i === 0 ? design.accent : 'transparent', color: i === 0 ? accentContrast : tokens.textMuted }}>
+                          {i === 0 ? '✓' : String.fromCharCode(65 + i)}
+                        </span>
+                        <span className="font-medium">{opt}</span>
+                      </div>
                     ))}
                   </div>
-                </SortableContext>
-              </DndContext>
+                ) : previewQuestion.type === 'rating' ? (
+                  <div className="flex gap-3">
+                    {[1,2,3,4,5].map(n => (
+                      <div key={n} className="w-14 h-14 rounded-xl border-2 flex items-center justify-center text-lg font-bold"
+                        style={{ borderColor: n === 3 ? design.accent : tokens.border, background: n === 3 ? design.accent : 'transparent', color: n === 3 ? accentContrast : tokens.textMuted }}>
+                        {n}
+                      </div>
+                    ))}
+                  </div>
+                ) : previewQuestion.type === 'yes_no' ? (
+                  <div className="flex gap-4">
+                    {['Yes', 'No'].map((opt, i) => (
+                      <div key={opt} className="flex items-center gap-3 px-8 py-4 rounded-xl border-2 font-semibold"
+                        style={{ borderColor: i === 0 ? design.accent : tokens.border, background: i === 0 ? `${design.accent}15` : 'transparent', color: i === 0 ? design.accent : tokens.textMuted }}>
+                        {opt}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="border-b-2 pb-3" style={{ borderColor: design.accent }}>
+                    <span className="text-xl" style={{ color: tokens.textMuted }}>Type your answer…</span>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="text-center" style={{ color: tokens.textMuted }}>
+                <p className="text-2xl font-bold mb-2" style={{ color: tokens.text }}>{formTitle || 'Untitled form'}</p>
+                <p className="text-sm">Add questions to see a preview</p>
+              </div>
             )}
           </div>
-        </aside>
 
-        {/* Editor */}
-        <main className="flex-1 overflow-y-auto bg-[#0d0d0d]">
-          {selected ? (
-            <QuestionEditor key={selected.id} question={selected} onChange={c => updateQuestion(selected.id, c)} />
-          ) : (
-            <div className="flex flex-col items-center justify-center h-full text-center p-8 text-[#444]">
-              <Type className="w-10 h-10 mb-3 opacity-30" />
-              <p className="text-sm">{questions.length === 0 ? 'Add a question to get started' : 'Select a question'}</p>
-            </div>
-          )}
-        </main>
+          {/* Navigation bar preview */}
+          <div className="absolute bottom-0 left-0 right-0 px-6 pb-6 pt-10 flex items-center justify-center gap-4"
+            style={{ background: `linear-gradient(to top, ${isImageBg ? 'rgba(0,0,0,0.7)' : (design.bg.type === 'solid' ? design.bg.color : 'rgba(0,0,0,0.4)')} 60%, transparent)` }}>
+            <button
+              style={{ background: design.accent, color: accentContrast, borderRadius: btnRadius, padding: '12px 28px', fontWeight: 700, fontSize: 14 }}>
+              OK →
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   )

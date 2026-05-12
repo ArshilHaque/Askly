@@ -13,6 +13,7 @@ export interface Form {
   title: string
   slug: string
   created_at: string
+  design?: Record<string, unknown> | null
 }
 
 export interface Question {
