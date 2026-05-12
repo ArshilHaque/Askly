@@ -13,12 +13,12 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { createClient } from '@/lib/supabase/client'
-import type { Form, Question, QuestionType } from '@/lib/types'
+import type { Form, Question, QuestionType, QuestionSettings } from '@/lib/types'
 import toast from 'react-hot-toast'
 import {
   ArrowLeft, Plus, ExternalLink, GripVertical, ChevronDown,
-  Type, AlignLeft, List, AtSign, Hash, Star, ToggleLeft,
-  Trash2, Check, Loader2, Palette, LayoutList, Share2,
+  Type, AlignLeft, List, AtSign, Hash, Star, ToggleLeft, ChevronDownSquare,
+  Trash2, Check, Loader2, Palette, LayoutList, Share2, Globe, EyeOff,
 } from 'lucide-react'
 import DesignPanel from './DesignPanel'
 import EmbedModal from './EmbedModal'
@@ -29,6 +29,7 @@ const QTYPES: { type: QuestionType; label: string; icon: React.ElementType }[] =
   { type: 'short_text',      label: 'Short Text',      icon: Type },
   { type: 'long_text',       label: 'Long Text',       icon: AlignLeft },
   { type: 'multiple_choice', label: 'Multiple Choice', icon: List },
+  { type: 'dropdown',        label: 'Dropdown',        icon: ChevronDownSquare },
   { type: 'email',           label: 'Email',           icon: AtSign },
   { type: 'number',          label: 'Number',          icon: Hash },
   { type: 'rating',          label: 'Rating',          icon: Star },
@@ -44,14 +45,12 @@ function SortableItem({ q, selected, onSelect, onDelete }: {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: q.id })
   const Icon = typeIcon(q.type)
   return (
-    <div
-      ref={setNodeRef}
+    <div ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.4 : 1 }}
       onClick={onSelect}
       className={`group flex items-center gap-2 px-3 py-2.5 rounded-xl cursor-pointer transition-colors ${
         selected ? 'bg-[#facc15]/10 border border-[#facc15]/30' : 'hover:bg-[#1e1e1e] border border-transparent'
-      }`}
-    >
+      }`}>
       <button {...attributes} {...listeners} onClick={e => e.stopPropagation()}
         className="text-[#333] hover:text-[#666] cursor-grab active:cursor-grabbing flex-shrink-0">
         <GripVertical className="w-4 h-4" />
@@ -79,6 +78,8 @@ export default function BuilderClient({ form, initialQuestions }: { form: Form; 
   const [sidebarTab, setSidebarTab] = useState<'questions' | 'design'>('questions')
   const [design, setDesign] = useState<FormDesign>(() => parseDesign(form.design))
   const [showEmbed, setShowEmbed] = useState(false)
+  const [status, setStatus] = useState<'draft' | 'live'>(form.status ?? 'draft')
+  const [publishing, setPublishing] = useState(false)
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const selected = questions.find(q => q.id === selectedId) ?? null
@@ -100,12 +101,28 @@ export default function BuilderClient({ form, initialQuestions }: { form: Form; 
     debounceSave(async () => { await supabase.from('forms').update({ design: d as unknown as Record<string, unknown> }).eq('id', form.id) })
   }
 
+  async function togglePublish() {
+    setPublishing(true)
+    const newStatus = status === 'draft' ? 'live' : 'draft'
+    const { error } = await supabase.from('forms').update({ status: newStatus }).eq('id', form.id)
+    if (error) { toast.error('Failed to update status'); setPublishing(false); return }
+    setStatus(newStatus)
+    setPublishing(false)
+    if (newStatus === 'live') {
+      navigator.clipboard.writeText(`${window.location.origin}/f/${form.slug}`)
+      toast.success('Published! Link copied to clipboard.')
+    } else {
+      toast.success('Form unpublished — now in draft mode')
+    }
+  }
+
   async function addQuestion(type: QuestionType) {
     setAdding(true); setShowTypeMenu(false)
     const { data, error } = await supabase.from('questions').insert({
       form_id: form.id, type, title: '', description: '', required: false,
       order_index: questions.length,
-      options: type === 'multiple_choice' ? ['Option 1', 'Option 2'] : [],
+      options: type === 'multiple_choice' || type === 'dropdown' ? ['Option 1', 'Option 2'] : [],
+      settings: {},
     }).select().single()
     if (error) { toast.error('Failed to add question'); setAdding(false); return }
     setQuestions(prev => [...prev, data as Question])
@@ -131,6 +148,7 @@ export default function BuilderClient({ form, initialQuestions }: { form: Form; 
       await supabase.from('questions').update({
         title: updated.title, description: updated.description,
         required: updated.required, options: updated.options,
+        settings: updated.settings ?? {},
       }).eq('id', id)
     })
   }
@@ -160,13 +178,31 @@ export default function BuilderClient({ form, initialQuestions }: { form: Form; 
           <Link href="/dashboard" className="p-2 text-[#666] hover:text-white hover:bg-[#1a1a1a] rounded-lg transition-colors">
             <ArrowLeft className="w-4 h-4" />
           </Link>
-          <input
-            value={title} onChange={e => handleTitleChange(e.target.value)}
+          <input value={title} onChange={e => handleTitleChange(e.target.value)}
             className="bg-transparent text-sm font-semibold text-white flex-1 min-w-0 focus:outline-none placeholder:text-[#444]"
-            placeholder="Form title…"
-          />
+            placeholder="Form title…" />
           <div className="flex items-center gap-2 ml-auto">
             {saving && <span className="text-xs text-[#555] flex items-center gap-1"><Loader2 className="w-3 h-3 animate-spin" />Saving</span>}
+
+            {/* Status badge */}
+            <span className={`text-xs px-2 py-1 rounded-lg font-medium border ${
+              status === 'live'
+                ? 'text-green-400 bg-green-400/10 border-green-400/20'
+                : 'text-[#555] bg-[#1a1a1a] border-[#2a2a2a]'
+            }`}>
+              {status === 'live' ? '● Live' : '○ Draft'}
+            </span>
+
+            <button onClick={togglePublish} disabled={publishing}
+              className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg transition-colors disabled:opacity-60 ${
+                status === 'live'
+                  ? 'bg-[#1a1a1a] border border-[#2a2a2a] text-[#888] hover:text-red-400 hover:border-red-400/30'
+                  : 'bg-green-500 hover:bg-green-400 text-black'
+              }`}>
+              {publishing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : status === 'live' ? <EyeOff className="w-3.5 h-3.5" /> : <Globe className="w-3.5 h-3.5" />}
+              {status === 'live' ? 'Unpublish' : 'Publish'}
+            </button>
+
             <button onClick={() => setShowEmbed(true)}
               className="flex items-center gap-1.5 text-xs text-[#888] hover:text-white bg-[#1a1a1a] hover:bg-[#222] border border-[#2a2a2a] px-3 py-2 rounded-lg transition-colors">
               <Share2 className="w-3.5 h-3.5" /> Share &amp; Embed
@@ -181,7 +217,6 @@ export default function BuilderClient({ form, initialQuestions }: { form: Form; 
         <div className="flex flex-1 overflow-hidden">
           {/* Sidebar */}
           <aside className="w-60 border-r border-[#1a1a1a] flex flex-col overflow-hidden flex-shrink-0">
-            {/* Tab switcher */}
             <div className="flex border-b border-[#1a1a1a] flex-shrink-0">
               <button onClick={() => setSidebarTab('questions')}
                 className={`flex items-center gap-1.5 flex-1 justify-center py-2.5 text-xs font-medium transition-colors border-b-2 ${
@@ -280,7 +315,6 @@ function DesignPreview({ design, questions, formTitle }: { design: FormDesign; q
   const accentContrast = getContrastColor(design.accent)
   const bgStyle = getBgStyle(design)
   const isImageBg = design.bg.type === 'image' && design.bg.imageUrl
-
   const previewQuestion = questions[0] ?? null
 
   return (
@@ -294,27 +328,21 @@ function DesignPreview({ design, questions, formTitle }: { design: FormDesign; q
         <div className="absolute inset-0"
           style={isImageBg
             ? { backgroundImage: bgStyle as string, backgroundSize: 'cover', backgroundPosition: 'center' }
-            : { background: bgStyle }
-          }>
-          {/* Progress bar */}
+            : { background: bgStyle }}>
           <div className="h-1 w-full" style={{ background: tokens.border }}>
             <div className="h-full w-1/3 rounded-full" style={{ background: design.accent }} />
           </div>
-
           <div className="flex flex-col items-center justify-center h-full px-8 pb-20">
             {previewQuestion ? (
               <div className="w-full max-w-lg">
-                {previewQuestion.description && (
-                  <p className="text-sm mb-4" style={{ color: tokens.textMuted }}>{previewQuestion.description}</p>
-                )}
                 <h2 className="text-2xl font-bold leading-tight mb-8" style={{ color: tokens.text }}>
                   {previewQuestion.title || <span style={{ color: tokens.border }}>Untitled question</span>}
                   {previewQuestion.required && <span className="ml-1" style={{ color: design.accent }}>*</span>}
                 </h2>
-                {previewQuestion.type === 'multiple_choice' ? (
+                {(previewQuestion.type === 'multiple_choice' || previewQuestion.type === 'dropdown') ? (
                   <div className="space-y-3">
                     {(previewQuestion.options ?? []).slice(0, 3).map((opt, i) => (
-                      <div key={i} className="flex items-center gap-4 p-4 rounded-xl border-2 text-left"
+                      <div key={i} className="flex items-center gap-4 p-4 rounded-xl border-2"
                         style={{ borderColor: i === 0 ? design.accent : tokens.border, background: i === 0 ? `${design.accent}15` : 'transparent', color: i === 0 ? design.accent : tokens.text }}>
                         <span className="w-7 h-7 rounded-full border-2 flex items-center justify-center text-xs font-bold flex-shrink-0"
                           style={{ borderColor: i === 0 ? design.accent : tokens.border, background: i === 0 ? design.accent : 'transparent', color: i === 0 ? accentContrast : tokens.textMuted }}>
@@ -344,7 +372,9 @@ function DesignPreview({ design, questions, formTitle }: { design: FormDesign; q
                   </div>
                 ) : (
                   <div className="border-b-2 pb-3" style={{ borderColor: design.accent }}>
-                    <span className="text-xl" style={{ color: tokens.textMuted }}>Type your answer…</span>
+                    <span className="text-xl" style={{ color: tokens.textMuted }}>
+                      {previewQuestion.settings?.placeholder || 'Type your answer…'}
+                    </span>
                   </div>
                 )}
               </div>
@@ -355,12 +385,9 @@ function DesignPreview({ design, questions, formTitle }: { design: FormDesign; q
               </div>
             )}
           </div>
-
-          {/* Navigation bar preview */}
           <div className="absolute bottom-0 left-0 right-0 px-6 pb-6 pt-10 flex items-center justify-center gap-4"
             style={{ background: `linear-gradient(to top, ${isImageBg ? 'rgba(0,0,0,0.7)' : (design.bg.type === 'solid' ? design.bg.color : 'rgba(0,0,0,0.4)')} 60%, transparent)` }}>
-            <button
-              style={{ background: design.accent, color: accentContrast, borderRadius: btnRadius, padding: '12px 28px', fontWeight: 700, fontSize: 14 }}>
+            <button style={{ background: design.accent, color: accentContrast, borderRadius: btnRadius, padding: '12px 28px', fontWeight: 700, fontSize: 14 }}>
               OK →
             </button>
           </div>
@@ -370,14 +397,33 @@ function DesignPreview({ design, questions, formTitle }: { design: FormDesign; q
   )
 }
 
+function SettingsField({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <label className="block text-xs text-[#555] uppercase tracking-wider font-medium mb-2">{label}</label>
+      {children}
+    </div>
+  )
+}
+
 function QuestionEditor({ question, onChange }: { question: Question; onChange: (c: Partial<Question>) => void }) {
   const Icon = typeIcon(question.type)
+  const settings = question.settings ?? {}
+
+  function setSettings(patch: Partial<QuestionSettings>) {
+    onChange({ settings: { ...settings, ...patch } })
+  }
 
   function updateOption(i: number, val: string) {
     const opts = [...(question.options ?? [])]; opts[i] = val; onChange({ options: opts })
   }
   function addOption() { onChange({ options: [...(question.options ?? []), `Option ${(question.options?.length ?? 0) + 1}`] }) }
   function removeOption(i: number) { onChange({ options: (question.options ?? []).filter((_, j) => j !== i) }) }
+
+  const hasOptions = question.type === 'multiple_choice' || question.type === 'dropdown'
+  const hasPlaceholder = question.type === 'short_text' || question.type === 'long_text' || question.type === 'email' || question.type === 'number'
+  const hasMaxLength = question.type === 'short_text' || question.type === 'long_text'
+  const hasMinMax = question.type === 'number'
 
   return (
     <motion.div key={question.id} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }}
@@ -387,22 +433,19 @@ function QuestionEditor({ question, onChange }: { question: Question; onChange: 
       </div>
 
       <div className="space-y-4 mb-5">
-        <div>
-          <label className="block text-xs text-[#555] uppercase tracking-wider font-medium mb-2">Question</label>
+        <SettingsField label="Question">
           <textarea value={question.title} onChange={e => onChange({ title: e.target.value })}
             rows={2} placeholder="Type your question…"
             className="w-full bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl px-4 py-3 text-sm text-white placeholder:text-[#333] focus:border-[#facc15] transition-colors resize-none" />
-        </div>
-        <div>
-          <label className="block text-xs text-[#555] uppercase tracking-wider font-medium mb-2">
-            Description <span className="text-[#333] normal-case">(optional)</span>
-          </label>
+        </SettingsField>
+        <SettingsField label={<>Description <span className="text-[#333] normal-case">(optional)</span></> as unknown as string}>
           <textarea value={question.description ?? ''} onChange={e => onChange({ description: e.target.value })}
             rows={2} placeholder="Add context for the respondent…"
             className="w-full bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl px-4 py-3 text-sm text-white placeholder:text-[#333] focus:border-[#facc15] transition-colors resize-none" />
-        </div>
+        </SettingsField>
       </div>
 
+      {/* Required toggle */}
       <div className="flex items-center justify-between p-4 bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl mb-5">
         <div>
           <p className="text-sm font-medium">Required</p>
@@ -414,7 +457,46 @@ function QuestionEditor({ question, onChange }: { question: Question; onChange: 
         </button>
       </div>
 
-      {question.type === 'multiple_choice' && (
+      {/* Type-specific settings */}
+      {(hasPlaceholder || hasMaxLength || hasMinMax) && (
+        <div className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl p-4 mb-5 space-y-4">
+          <p className="text-xs font-semibold text-[#555] uppercase tracking-wider">Settings</p>
+          {hasPlaceholder && (
+            <SettingsField label="Placeholder text">
+              <input value={settings.placeholder ?? ''} onChange={e => setSettings({ placeholder: e.target.value })}
+                placeholder="e.g. Type your answer here…"
+                className="w-full bg-[#111] border border-[#2a2a2a] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#444] focus:border-[#facc15] transition-colors" />
+            </SettingsField>
+          )}
+          {hasMaxLength && (
+            <SettingsField label="Max character length">
+              <input type="number" min={1} value={settings.max_length ?? ''}
+                onChange={e => setSettings({ max_length: e.target.value ? Number(e.target.value) : undefined })}
+                placeholder="No limit"
+                className="w-32 bg-[#111] border border-[#2a2a2a] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#444] focus:border-[#facc15] transition-colors" />
+            </SettingsField>
+          )}
+          {hasMinMax && (
+            <div className="flex gap-4">
+              <SettingsField label="Min value">
+                <input type="number" value={settings.min ?? ''}
+                  onChange={e => setSettings({ min: e.target.value ? Number(e.target.value) : undefined })}
+                  placeholder="None"
+                  className="w-28 bg-[#111] border border-[#2a2a2a] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#444] focus:border-[#facc15] transition-colors" />
+              </SettingsField>
+              <SettingsField label="Max value">
+                <input type="number" value={settings.max ?? ''}
+                  onChange={e => setSettings({ max: e.target.value ? Number(e.target.value) : undefined })}
+                  placeholder="None"
+                  className="w-28 bg-[#111] border border-[#2a2a2a] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#444] focus:border-[#facc15] transition-colors" />
+              </SettingsField>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Options editor (multiple choice + dropdown) */}
+      {hasOptions && (
         <div className="mb-5">
           <label className="block text-xs text-[#555] uppercase tracking-wider font-medium mb-3">Options</label>
           <div className="space-y-2">

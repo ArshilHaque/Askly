@@ -57,7 +57,10 @@ export default function LoginPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-[#ccc] mb-1.5">Password</label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-sm font-medium text-[#ccc]">Password</label>
+              <Link href="/forgot-password" className="text-xs text-[#facc15] hover:underline">Forgot password?</Link>
+            </div>
             <div className="relative">
               <input
                 type={show ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)}

@@ -5,11 +5,13 @@ import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { createClient } from '@/lib/supabase/client'
 import type { Form, Question } from '@/lib/types'
-import { Check, Loader2, ArrowRight, ArrowLeft } from 'lucide-react'
+import { Check, Loader2, ArrowRight, ArrowLeft, ChevronDown } from 'lucide-react'
 import {
   parseDesign, getBgStyle, getButtonRadius,
   getContrastColor, getThemeTokens, loadGoogleFont,
 } from '@/lib/design'
+
+const STORAGE_KEY = (formId: string) => `askly-progress-${formId}`
 
 export default function RespondentView({ form, questions }: { form: Form; questions: Question[] }) {
   const [index, setIndex] = useState(0)
@@ -18,6 +20,7 @@ export default function RespondentView({ form, questions }: { form: Form; questi
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [direction, setDirection] = useState(1)
+  const [hydrated, setHydrated] = useState(false)
 
   const design = parseDesign(form.design)
   const tokens = getThemeTokens(design.theme)
@@ -27,6 +30,27 @@ export default function RespondentView({ form, questions }: { form: Form; questi
   const isImageBg = design.bg.type === 'image' && design.bg.imageUrl
 
   useEffect(() => { loadGoogleFont(design.font) }, [design.font])
+
+  // Restore from localStorage on mount
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY(form.id))
+      if (saved) {
+        const { index: savedIndex, answers: savedAnswers } = JSON.parse(saved)
+        if (typeof savedIndex === 'number' && savedIndex < questions.length) setIndex(savedIndex)
+        if (savedAnswers && typeof savedAnswers === 'object') setAnswers(savedAnswers)
+      }
+    } catch { /* ignore */ }
+    setHydrated(true)
+  }, [form.id, questions.length])
+
+  // Auto-save to localStorage on every change
+  useEffect(() => {
+    if (!hydrated) return
+    try {
+      localStorage.setItem(STORAGE_KEY(form.id), JSON.stringify({ index, answers }))
+    } catch { /* ignore */ }
+  }, [index, answers, form.id, hydrated])
 
   const current = questions[index]
   const isLast = index === questions.length - 1
@@ -38,9 +62,25 @@ export default function RespondentView({ form, questions }: { form: Form; questi
   const advance = useCallback(async () => {
     if (!current) return
     const latestAnswers = answersRef.current
-    if (current.required && !latestAnswers[current.id]?.trim()) {
-      setError('This question is required'); return
+    const val = latestAnswers[current.id] ?? ''
+
+    if (current.required && !val.trim()) {
+      setError('This field is required'); return
     }
+
+    // Number bounds check
+    if (current.type === 'number' && val.trim()) {
+      const num = Number(val)
+      const { min, max } = current.settings ?? {}
+      if (min !== undefined && num < min) { setError(`Must be at least ${min}`); return }
+      if (max !== undefined && num > max) { setError(`Must be at most ${max}`); return }
+    }
+
+    // Max length check
+    if (current.settings?.max_length && val.length > current.settings.max_length) {
+      setError(`Max ${current.settings.max_length} characters`); return
+    }
+
     setError('')
 
     if (!isLast) { setDirection(1); setIndex(i => i + 1); return }
@@ -60,6 +100,7 @@ export default function RespondentView({ form, questions }: { form: Form; questi
 
     if (toInsert.length > 0) await supabase.from('answers').insert(toInsert)
 
+    try { localStorage.removeItem(STORAGE_KEY(form.id)) } catch { /* ignore */ }
     setSubmitted(true)
     setSubmitting(false)
   }, [current, isLast, form.id, questions])
@@ -71,7 +112,7 @@ export default function RespondentView({ form, questions }: { form: Form; questi
     function onKey(e: KeyboardEvent) {
       if (e.key !== 'Enter' || e.shiftKey) return
       const tag = (e.target as HTMLElement).tagName
-      if (tag === 'TEXTAREA' || tag === 'BUTTON') return
+      if (tag === 'TEXTAREA' || tag === 'BUTTON' || tag === 'SELECT') return
       e.preventDefault(); advanceRef.current()
     }
     window.addEventListener('keydown', onKey)
@@ -81,6 +122,8 @@ export default function RespondentView({ form, questions }: { form: Form; questi
   const containerStyle = isImageBg
     ? { backgroundImage: bgStyle as string, backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'fixed' }
     : { background: bgStyle }
+
+  if (!hydrated) return null
 
   if (questions.length === 0) {
     return (
@@ -106,8 +149,7 @@ export default function RespondentView({ form, questions }: { form: Form; questi
           <p className="max-w-sm mb-8" style={{ color: tokens.textMuted }}>
             Thanks for filling out <span style={{ color: tokens.text }} className="font-medium">{form.title}</span>. Your response has been recorded.
           </p>
-          <Link href="/"
-            className="inline-flex items-center gap-2 text-sm px-5 py-3 rounded-xl transition-colors"
+          <Link href="/" className="inline-flex items-center gap-2 text-sm px-5 py-3 rounded-xl transition-colors"
             style={{ background: tokens.surface, border: `1px solid ${tokens.border}`, color: tokens.text }}>
             ← Back to home
           </Link>
@@ -128,10 +170,8 @@ export default function RespondentView({ form, questions }: { form: Form; questi
 
   return (
     <div className="min-h-screen flex flex-col" style={{ ...containerStyle, fontFamily: `'${design.font}', sans-serif` }}>
-      {/* Progress bar */}
       <div className="h-1 fixed top-0 left-0 right-0 z-50" style={{ background: tokens.border }}>
-        <motion.div className="h-full rounded-full"
-          style={{ background: design.accent }}
+        <motion.div className="h-full rounded-full" style={{ background: design.accent }}
           animate={{ width: `${progress}%` }} transition={{ duration: 0.5, ease: 'easeOut' }} />
       </div>
       <div className="fixed top-5 left-6 text-xs font-medium z-50 truncate max-w-xs" style={{ color: tokens.textMuted }}>{form.title}</div>
@@ -181,7 +221,7 @@ export default function RespondentView({ form, questions }: { form: Form; questi
           </button>
         )}
         <button onClick={advance} disabled={submitting}
-          className="flex items-center gap-2 font-bold px-7 py-3.5 rounded-xl transition-all active:scale-95 disabled:opacity-60 text-sm"
+          className="flex items-center gap-2 font-bold px-7 py-3.5 transition-all active:scale-95 disabled:opacity-60 text-sm"
           style={{ background: design.accent, color: accentContrast, borderRadius: btnRadius }}>
           {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : (
             <>{isLast ? 'Submit' : 'OK'}{isLast ? <Check className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}</>
@@ -202,26 +242,91 @@ function QuestionInput({ question, value, onChange, onSubmit, accent, tokens }: 
   accent: string; tokens: ReturnType<typeof getThemeTokens>
 }) {
   const accentContrast = getContrastColor(accent)
+  const settings = question.settings ?? {}
+  const [emailError, setEmailError] = useState('')
+  const [dropSearch, setDropSearch] = useState('')
+
+  function validateEmail(v: string) {
+    if (!v) { setEmailError(''); return }
+    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
+    setEmailError(valid ? '' : 'Please enter a valid email address')
+  }
 
   switch (question.type) {
-    case 'short_text': case 'email': case 'number':
+    case 'short_text':
       return (
-        <input type={question.type === 'email' ? 'email' : question.type === 'number' ? 'number' : 'text'}
-          value={value} onChange={e => onChange(e.target.value)} onKeyDown={e => e.key === 'Enter' && onSubmit()}
+        <div>
+          <input type="text" value={value}
+            onChange={e => {
+              const v = settings.max_length ? e.target.value.slice(0, settings.max_length) : e.target.value
+              onChange(v)
+            }}
+            onKeyDown={e => e.key === 'Enter' && onSubmit()}
+            autoFocus
+            placeholder={settings.placeholder || 'Type your answer…'}
+            className="w-full bg-transparent border-0 border-b-2 text-xl pb-3 transition-colors focus:outline-none"
+            style={{ borderColor: accent, color: tokens.text }}
+          />
+          {settings.max_length && (
+            <p className="text-xs mt-1 text-right" style={{ color: tokens.textMuted }}>
+              {value.length} / {settings.max_length}
+            </p>
+          )}
+        </div>
+      )
+
+    case 'long_text':
+      return (
+        <div>
+          <textarea value={value}
+            onChange={e => {
+              const v = settings.max_length ? e.target.value.slice(0, settings.max_length) : e.target.value
+              onChange(v)
+            }}
+            autoFocus rows={4}
+            placeholder={settings.placeholder || 'Type your answer…'}
+            className="w-full rounded-xl px-4 py-3 text-base transition-colors resize-none focus:outline-none border"
+            style={{ background: tokens.inputBg, borderColor: tokens.border, color: tokens.text }}
+          />
+          {settings.max_length && (
+            <p className="text-xs mt-1 text-right" style={{ color: tokens.textMuted }}>
+              {value.length} / {settings.max_length}
+            </p>
+          )}
+        </div>
+      )
+
+    case 'email':
+      return (
+        <div>
+          <input type="email" value={value}
+            onChange={e => { onChange(e.target.value); setEmailError('') }}
+            onBlur={e => validateEmail(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && onSubmit()}
+            autoFocus
+            placeholder={settings.placeholder || 'your@email.com'}
+            className="w-full bg-transparent border-0 border-b-2 text-xl pb-3 transition-colors focus:outline-none"
+            style={{ borderColor: emailError ? '#f87171' : accent, color: tokens.text }}
+          />
+          {emailError && <p className="text-sm text-red-400 mt-2">{emailError}</p>}
+        </div>
+      )
+
+    case 'number':
+      return (
+        <input type="number"
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          onKeyDown={e => e.key === 'Enter' && onSubmit()}
           autoFocus
-          placeholder={question.type === 'email' ? 'your@email.com' : question.type === 'number' ? 'Enter a number…' : 'Type your answer…'}
+          placeholder={settings.placeholder || 'Enter a number…'}
+          min={settings.min}
+          max={settings.max}
           className="w-full bg-transparent border-0 border-b-2 text-xl pb-3 transition-colors focus:outline-none"
           style={{ borderColor: accent, color: tokens.text }}
         />
       )
-    case 'long_text':
-      return (
-        <textarea value={value} onChange={e => onChange(e.target.value)} autoFocus rows={4}
-          placeholder="Type your answer…"
-          className="w-full rounded-xl px-4 py-3 text-base transition-colors resize-none focus:outline-none border"
-          style={{ background: tokens.inputBg, borderColor: tokens.border, color: tokens.text }}
-        />
-      )
+
     case 'multiple_choice':
       return (
         <div className="space-y-3">
@@ -246,6 +351,54 @@ function QuestionInput({ question, value, onChange, onSubmit, accent, tokens }: 
           ))}
         </div>
       )
+
+    case 'dropdown': {
+      const opts = question.options ?? []
+      const showSearch = opts.length > 10
+      const filtered = showSearch
+        ? opts.filter(o => o.toLowerCase().includes(dropSearch.toLowerCase()))
+        : opts
+      return (
+        <div>
+          {showSearch && (
+            <div className="relative mb-3">
+              <input
+                value={dropSearch} onChange={e => setDropSearch(e.target.value)}
+                placeholder="Search options…"
+                className="w-full rounded-xl px-4 py-2.5 text-sm border transition-colors focus:outline-none"
+                style={{ background: tokens.inputBg, borderColor: tokens.border, color: tokens.text }}
+              />
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: tokens.textMuted }} />
+            </div>
+          )}
+          <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+            {filtered.map((opt, i) => (
+              <motion.button key={i} onClick={() => onChange(opt)} whileHover={{ x: 4 }} transition={{ duration: 0.1 }}
+                className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-colors text-sm"
+                style={{
+                  borderColor: value === opt ? accent : tokens.border,
+                  background: value === opt ? `${accent}15` : 'transparent',
+                  color: value === opt ? accent : tokens.text,
+                }}>
+                <span className="w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 text-xs"
+                  style={{
+                    borderColor: value === opt ? accent : tokens.border,
+                    background: value === opt ? accent : 'transparent',
+                    color: value === opt ? accentContrast : 'transparent',
+                  }}>
+                  {value === opt && <Check className="w-3 h-3" />}
+                </span>
+                <span>{opt}</span>
+              </motion.button>
+            ))}
+            {filtered.length === 0 && (
+              <p className="text-center py-4 text-sm" style={{ color: tokens.textMuted }}>No options match</p>
+            )}
+          </div>
+        </div>
+      )
+    }
+
     case 'rating':
       return (
         <div className="flex gap-3 flex-wrap">
@@ -262,6 +415,7 @@ function QuestionInput({ question, value, onChange, onSubmit, accent, tokens }: 
           ))}
         </div>
       )
+
     case 'yes_no':
       return (
         <div className="flex gap-4">
@@ -281,6 +435,7 @@ function QuestionInput({ question, value, onChange, onSubmit, accent, tokens }: 
           ))}
         </div>
       )
+
     default: return null
   }
 }

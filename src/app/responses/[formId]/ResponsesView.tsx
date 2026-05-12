@@ -2,9 +2,9 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import type { Form, Question, Response } from '@/lib/types'
-import { ArrowLeft, Download, BarChart3, Inbox, ExternalLink } from 'lucide-react'
+import { ArrowLeft, Download, BarChart3, Inbox, ExternalLink, X, Calendar } from 'lucide-react'
 
 interface Props {
   form: Form
@@ -15,28 +15,34 @@ interface Props {
 
 export default function ResponsesView({ form, questions, responses, answers }: Props) {
   const [filter, setFilter] = useState('')
+  const [selectedResponse, setSelectedResponse] = useState<Response | null>(null)
 
   function getAnswer(responseId: string, questionId: string) {
     return answers.find(a => a.response_id === responseId && a.question_id === questionId)?.value ?? ''
   }
 
-  function fmt(s: string) {
+  function fmtFull(s: string) {
     return new Date(s).toLocaleString('en-US', {
       month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit',
     })
   }
 
+  function fmtShort(s: string) {
+    return new Date(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  }
+
   function exportCSV() {
     const headers = ['Submitted', ...questions.map(q => q.title || 'Untitled')]
     const rows = responses.map(r => [
-      fmt(r.submitted_at),
+      fmtFull(r.submitted_at),
       ...questions.map(q => `"${(getAnswer(r.id, q.id)).replace(/"/g, '""')}"`)
     ])
     const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n')
     const blob = new Blob([csv], { type: 'text/csv' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
-    a.download = `${form.title.replace(/\s+/g, '_')}_responses.csv`
+    const date = new Date().toISOString().split('T')[0]
+    a.download = `${form.slug}-responses-${date}.csv`
     a.click()
   }
 
@@ -117,9 +123,10 @@ export default function ResponsesView({ form, questions, responses, answers }: P
                   {filtered.map((r, i) => (
                     <motion.tr key={r.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                       transition={{ delay: i * 0.03 }}
-                      className="border-b border-[#141414] hover:bg-[#111] transition-colors">
+                      onClick={() => setSelectedResponse(r)}
+                      className="border-b border-[#141414] hover:bg-[#111] transition-colors cursor-pointer">
                       <td className="px-4 py-3 text-[#555] text-xs">{filtered.length - i}</td>
-                      <td className="px-4 py-3 text-[#777] whitespace-nowrap text-xs">{fmt(r.submitted_at)}</td>
+                      <td className="px-4 py-3 text-[#777] whitespace-nowrap text-xs">{fmtFull(r.submitted_at)}</td>
                       {questions.map(q => {
                         const val = getAnswer(r.id, q.id)
                         return (
@@ -142,6 +149,57 @@ export default function ResponsesView({ form, questions, responses, answers }: P
           </>
         )}
       </main>
+
+      {/* Response detail panel */}
+      <AnimatePresence>
+        {selectedResponse && (
+          <>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/50 z-40" onClick={() => setSelectedResponse(null)} />
+            <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
+              transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+              className="fixed right-0 top-0 bottom-0 w-full max-w-md bg-[#141414] border-l border-[#2a2a2a] z-50 flex flex-col shadow-2xl">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-[#1e1e1e] flex-shrink-0">
+                <div>
+                  <h3 className="font-semibold text-sm">Response detail</h3>
+                  <div className="flex items-center gap-1.5 text-xs text-[#555] mt-0.5">
+                    <Calendar className="w-3 h-3" />
+                    {fmtFull(selectedResponse.submitted_at)}
+                  </div>
+                </div>
+                <button onClick={() => setSelectedResponse(null)}
+                  className="p-1.5 text-[#666] hover:text-white hover:bg-[#222] rounded-lg transition-colors">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+                {questions.map((q, i) => {
+                  const val = getAnswer(selectedResponse.id, q.id)
+                  return (
+                    <div key={q.id}>
+                      <p className="text-xs text-[#555] uppercase tracking-wider font-medium mb-1">
+                        {i + 1}. {q.title || 'Untitled question'}
+                      </p>
+                      <div className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl px-4 py-3 text-sm">
+                        {val ? (
+                          <span className="text-white break-words">{val}</span>
+                        ) : (
+                          <span className="text-[#444] italic">No answer</span>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+              <div className="px-5 py-4 border-t border-[#1e1e1e] flex-shrink-0">
+                <p className="text-xs text-[#444] text-center">
+                  Submitted {fmtShort(selectedResponse.submitted_at)}
+                </p>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

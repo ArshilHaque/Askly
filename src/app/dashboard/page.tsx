@@ -11,7 +11,8 @@ export default async function DashboardPage() {
     .from('forms')
     .select('*')
     .eq('user_id', user.id)
-    .order('created_at', { ascending: false })
+    .is('deleted_at', null)
+    .order('updated_at', { ascending: false })
 
   const formIds = (forms ?? []).map(f => f.id)
   const responseCounts: Record<string, number> = {}

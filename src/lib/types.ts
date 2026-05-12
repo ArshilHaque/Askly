@@ -2,6 +2,7 @@ export type QuestionType =
   | 'short_text'
   | 'long_text'
   | 'multiple_choice'
+  | 'dropdown'
   | 'email'
   | 'number'
   | 'rating'
@@ -12,8 +13,18 @@ export interface Form {
   user_id: string
   title: string
   slug: string
+  status: 'draft' | 'live'
   created_at: string
+  updated_at?: string
+  deleted_at?: string | null
   design?: Record<string, unknown> | null
+}
+
+export interface QuestionSettings {
+  placeholder?: string
+  max_length?: number
+  min?: number
+  max?: number
 }
 
 export interface Question {
@@ -25,6 +36,7 @@ export interface Question {
   required: boolean
   order_index: number
   options: string[]
+  settings?: QuestionSettings | null
 }
 
 export interface Response {
