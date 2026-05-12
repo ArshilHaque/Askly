@@ -22,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               borderRadius: '8px',
               fontSize: '14px',
             },
-            success: { iconTheme: { primary: '#facc15', secondary: '#000' } },
+            success: { iconTheme: { primary: '#ffffff', secondary: '#000' } },
           }}
         />
       </body>

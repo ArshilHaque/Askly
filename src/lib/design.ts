@@ -14,7 +14,7 @@ export interface FormDesign {
 
 export const DEFAULT_DESIGN: FormDesign = {
   bg: { type: 'solid', color: '#0f0f0f', gradientFrom: '#0f0f0f', gradientTo: '#1e1b4b', imageUrl: '' },
-  accent: '#facc15',
+  accent: '#ffffff',
   font: 'Inter',
   buttonStyle: 'rounded',
   theme: 'dark',

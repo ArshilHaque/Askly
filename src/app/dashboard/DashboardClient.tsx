@@ -45,29 +45,29 @@ function KebabMenu({ onRename, onDuplicate, onDelete, onToggleStatus, status, de
   return (
     <div ref={ref} className="relative">
       <button onClick={e => { e.stopPropagation(); setOpen(v => !v) }}
-        className="p-1.5 rounded-lg text-[#555] hover:text-white hover:bg-[#2a2a2a] transition-colors">
+        className="p-1.5 rounded-lg text-[#444] hover:text-white hover:bg-white/5 transition-colors">
         <MoreVertical className="w-4 h-4" />
       </button>
       <AnimatePresence>
         {open && (
           <motion.div initial={{ opacity: 0, scale: 0.95, y: -4 }} animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: -4 }} transition={{ duration: 0.1 }}
-            className="absolute right-0 top-full mt-1 w-44 bg-[#1e1e1e] border border-[#2a2a2a] rounded-xl shadow-2xl z-50 overflow-hidden">
+            className="absolute right-0 top-full mt-1 w-44 bg-[#161616] border border-[#252525] rounded-xl shadow-2xl z-50 overflow-hidden">
             <button onClick={() => { setOpen(false); onRename() }}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[#bbb] hover:bg-[#252525] hover:text-white transition-colors text-left">
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[#999] hover:bg-white/5 hover:text-white transition-colors text-left">
               <Pencil className="w-3.5 h-3.5" /> Rename
             </button>
             <button onClick={() => { setOpen(false); onDuplicate() }} disabled={duplicating}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[#bbb] hover:bg-[#252525] hover:text-white transition-colors text-left disabled:opacity-50">
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[#999] hover:bg-white/5 hover:text-white transition-colors text-left disabled:opacity-50">
               {duplicating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Copy className="w-3.5 h-3.5" />}
               {duplicating ? 'Duplicating…' : 'Duplicate'}
             </button>
             <button onClick={() => { setOpen(false); onToggleStatus() }}
-              className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[#bbb] hover:bg-[#252525] hover:text-white transition-colors text-left">
+              className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[#999] hover:bg-white/5 hover:text-white transition-colors text-left">
               {status === 'live' ? <EyeOff className="w-3.5 h-3.5" /> : <Globe className="w-3.5 h-3.5" />}
               {status === 'live' ? 'Unpublish' : 'Publish'}
             </button>
-            <div className="border-t border-[#2a2a2a]" />
+            <div className="border-t border-[#252525]" />
             <button onClick={() => { setOpen(false); onDelete() }} disabled={deleting}
               className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-red-400 hover:bg-red-400/10 transition-colors text-left disabled:opacity-50">
               {deleting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
@@ -186,27 +186,28 @@ export default function DashboardClient({ forms: initial, userId }: { forms: For
   }
 
   return (
-    <div className="min-h-screen bg-[#0f0f0f]">
-      <header className="h-14 bg-[#0f0f0f] border-b border-[#1a1a1a] flex items-center px-6 sticky top-0 z-40">
-        <div className="flex items-center gap-2 mr-auto">
-          <div className="w-6 h-6 bg-[#facc15] rounded-md flex items-center justify-center">
+    <div className="min-h-screen bg-[#0a0a0a]">
+      <header className="h-14 border-b border-white/[0.06] flex items-center px-6 sticky top-0 z-40 bg-[#0a0a0a]/90 backdrop-blur-sm">
+        <div className="flex items-center gap-2.5 mr-auto">
+          <div className="w-6 h-6 bg-white rounded-md flex items-center justify-center">
             <span className="text-black font-black text-xs">A</span>
           </div>
-          <span className="font-bold">Askly</span>
+          <span className="font-semibold tracking-tight text-[15px]">Askly</span>
         </div>
-        <button onClick={signOut} className="flex items-center gap-1.5 text-sm text-[#888] hover:text-white transition-colors px-2 py-1.5 rounded-lg hover:bg-[#1a1a1a]">
+        <button onClick={signOut} className="flex items-center gap-1.5 text-sm text-[#555] hover:text-white transition-colors px-2 py-1.5 rounded-lg hover:bg-white/5">
           <LogOut className="w-4 h-4" /> Sign out
         </button>
       </header>
 
-      <main className="max-w-5xl mx-auto px-6 py-10">
-        <div className="flex items-center justify-between mb-8">
+      <main className="max-w-5xl mx-auto px-6 py-12">
+        <div className="flex items-end justify-between mb-10">
           <div>
-            <h1 className="text-2xl font-bold">My Forms</h1>
-            <p className="text-[#888] text-sm mt-1">{forms.length} form{forms.length !== 1 ? 's' : ''}</p>
+            <p className="text-xs font-medium text-[#444] uppercase tracking-widest mb-2">Dashboard</p>
+            <h1 className="text-3xl font-bold tracking-tight">My Forms</h1>
+            <p className="text-[#555] text-sm mt-1.5">{forms.length} form{forms.length !== 1 ? 's' : ''} total</p>
           </div>
           <button onClick={createForm} disabled={creating}
-            className="flex items-center gap-2 bg-[#facc15] text-black font-semibold px-4 py-2.5 rounded-xl hover:bg-[#fbbf24] transition-all text-sm disabled:opacity-60">
+            className="flex items-center gap-2 bg-white text-black font-semibold px-4 py-2.5 rounded-xl hover:bg-[#f0f0f0] transition-all text-sm disabled:opacity-60 shadow-[0_0_0_1px_rgba(255,255,255,0.1)]">
             {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
             New form
           </button>
@@ -214,14 +215,14 @@ export default function DashboardClient({ forms: initial, userId }: { forms: For
 
         {forms.length === 0 ? (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-            className="flex flex-col items-center justify-center py-24 text-center">
-            <div className="w-16 h-16 bg-[#1a1a1a] border border-[#2a2a2a] rounded-2xl flex items-center justify-center mb-5">
-              <FileText className="w-7 h-7 text-[#555]" />
+            className="flex flex-col items-center justify-center py-32 text-center">
+            <div className="w-16 h-16 bg-white/[0.04] border border-white/[0.08] rounded-2xl flex items-center justify-center mb-5">
+              <FileText className="w-7 h-7 text-[#333]" />
             </div>
             <h2 className="text-lg font-semibold mb-2">No forms yet</h2>
-            <p className="text-[#888] text-sm mb-6">Create your first form and start collecting responses</p>
+            <p className="text-[#555] text-sm mb-8 max-w-xs">Create your first form and start collecting responses from your audience.</p>
             <button onClick={createForm} disabled={creating}
-              className="flex items-center gap-2 bg-[#facc15] text-black font-semibold px-5 py-2.5 rounded-xl hover:bg-[#fbbf24] transition-colors text-sm">
+              className="flex items-center gap-2 bg-white text-black font-semibold px-5 py-2.5 rounded-xl hover:bg-[#f0f0f0] transition-colors text-sm">
               {creating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
               Create your first form
             </button>
@@ -231,20 +232,19 @@ export default function DashboardClient({ forms: initial, userId }: { forms: For
             <AnimatePresence initial={false}>
               {forms.map((form, i) => (
                 <motion.div key={form.id}
-                  initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95 }} transition={{ delay: i * 0.04 }}
-                  className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-2xl p-5 hover:border-[#3a3a3a] transition-colors flex flex-col">
+                  initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.97 }} transition={{ delay: i * 0.03 }}
+                  className="group bg-[#111] border border-white/[0.07] rounded-2xl p-5 hover:border-white/[0.14] hover:bg-[#141414] transition-all flex flex-col">
 
-                  <div className="flex items-start justify-between mb-auto">
-                    <div className="flex items-center gap-2">
-                      <div className="w-9 h-9 bg-[#facc15]/10 rounded-xl flex items-center justify-center flex-shrink-0">
-                        <FileText className="w-4 h-4 text-[#facc15]" />
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-8 h-8 bg-white/[0.06] rounded-xl flex items-center justify-center flex-shrink-0">
+                        <FileText className="w-3.5 h-3.5 text-[#777]" />
                       </div>
-                      {/* Status pill */}
-                      <span className={`text-xs px-2 py-0.5 rounded-full font-medium border ${
+                      <span className={`text-[11px] px-2 py-0.5 rounded-full font-medium border ${
                         form.status === 'live'
-                          ? 'text-green-400 bg-green-400/10 border-green-400/20'
-                          : 'text-[#555] bg-[#111] border-[#2a2a2a]'
+                          ? 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20'
+                          : 'text-[#444] bg-transparent border-white/[0.07]'
                       }`}>
                         {form.status === 'live' ? '● Live' : '○ Draft'}
                       </span>
@@ -267,34 +267,34 @@ export default function DashboardClient({ forms: initial, userId }: { forms: For
                       onChange={e => setRenameValue(e.target.value)}
                       onBlur={() => commitRename(form.id)}
                       onKeyDown={e => { if (e.key === 'Enter') commitRename(form.id); if (e.key === 'Escape') setRenamingId(null) }}
-                      className="font-semibold mt-3 mb-1 bg-[#111] border border-[#facc15] rounded-lg px-2 py-1 text-sm text-white w-full focus:outline-none"
+                      className="font-semibold mb-1.5 bg-white/[0.05] border border-white/20 rounded-lg px-2.5 py-1.5 text-sm text-white w-full focus:outline-none"
                     />
                   ) : (
-                    <h3 className="font-semibold mt-3 mb-1 truncate">{form.title}</h3>
+                    <h3 className="font-semibold mb-1.5 truncate text-[15px] leading-snug">{form.title}</h3>
                   )}
 
-                  <div className="flex items-center gap-3 text-xs text-[#666] mb-4">
-                    <span className="flex items-center gap-1">
+                  <div className="flex items-center gap-3 text-xs text-[#444] mb-5">
+                    <span className="flex items-center gap-1.5">
                       <BarChart3 className="w-3 h-3" />{form.response_count} response{form.response_count !== 1 ? 's' : ''}
                     </span>
                     {(form.updated_at || form.created_at) && (
-                      <span className="text-[#444]">
-                        Edited {fmtDate(form.updated_at || form.created_at)}
+                      <span>
+                        {fmtDate(form.updated_at || form.created_at)}
                       </span>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2 pt-3 border-t border-[#2a2a2a]">
+                  <div className="flex items-center gap-1.5 pt-4 border-t border-white/[0.06] mt-auto">
                     <Link href={`/builder/${form.id}`}
-                      className="flex-1 text-center text-xs font-medium text-[#f5f5f5] bg-[#252525] hover:bg-[#2d2d2d] py-2 rounded-lg transition-colors">
+                      className="flex-1 text-center text-xs font-medium text-[#ccc] bg-white/[0.05] hover:bg-white/[0.09] py-2 rounded-lg transition-colors">
                       Edit
                     </Link>
                     <Link href={`/responses/${form.id}`}
-                      className="flex-1 text-center text-xs font-medium text-[#f5f5f5] bg-[#252525] hover:bg-[#2d2d2d] py-2 rounded-lg transition-colors">
+                      className="flex-1 text-center text-xs font-medium text-[#ccc] bg-white/[0.05] hover:bg-white/[0.09] py-2 rounded-lg transition-colors">
                       Responses
                     </Link>
                     <a href={`/f/${form.slug}`} target="_blank" rel="noopener noreferrer"
-                      className="p-2 text-[#555] hover:text-[#facc15] bg-[#252525] hover:bg-[#2d2d2d] rounded-lg transition-colors">
+                      className="p-2 text-[#444] hover:text-white bg-white/[0.05] hover:bg-white/[0.09] rounded-lg transition-colors">
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   </div>

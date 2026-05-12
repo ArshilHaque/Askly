@@ -27,22 +27,22 @@ function Navbar() {
 
   return (
     <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-      scrolled ? 'bg-[#0f0f0f]/95 backdrop-blur border-b border-[#1a1a1a]' : 'bg-transparent'
+      scrolled ? 'bg-[#0a0a0a]/95 backdrop-blur border-b border-white/[0.06]' : 'bg-transparent'
     }`}>
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center gap-8">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 flex-shrink-0">
-          <div className="w-7 h-7 bg-[#facc15] rounded-md flex items-center justify-center">
+        <Link href="/" className="flex items-center gap-2.5 flex-shrink-0">
+          <div className="w-7 h-7 bg-white rounded-md flex items-center justify-center">
             <span className="text-black font-black text-sm">A</span>
           </div>
-          <span className="font-bold text-lg tracking-tight">Askly</span>
+          <span className="font-semibold text-lg tracking-tight">Askly</span>
         </Link>
 
         {/* Center links */}
         <nav className="hidden md:flex items-center gap-1 mx-auto">
           {[['Features', 'features'], ['Pricing', 'pricing'], ['Demo', 'demo']].map(([label, id]) => (
             <button key={id} onClick={() => scrollTo(id)}
-              className="text-sm text-[#888] hover:text-white px-3 py-2 rounded-lg hover:bg-white/5 transition-colors">
+              className="text-sm text-[#666] hover:text-white px-3 py-2 rounded-lg hover:bg-white/5 transition-colors">
               {label}
             </button>
           ))}
@@ -50,17 +50,17 @@ function Navbar() {
 
         {/* Right auth */}
         <div className="hidden md:flex items-center gap-3 ml-auto">
-          <Link href="/login" className="text-sm text-[#888] hover:text-white transition-colors px-3 py-2">
+          <Link href="/login" className="text-sm text-[#666] hover:text-white transition-colors px-3 py-2">
             Login
           </Link>
           <Link href="/signup"
-            className="text-sm bg-[#facc15] text-black font-semibold px-4 py-2 rounded-lg hover:bg-[#fbbf24] transition-colors">
+            className="text-sm bg-white text-black font-semibold px-4 py-2 rounded-lg hover:bg-[#f0f0f0] transition-colors">
             Get started
           </Link>
         </div>
 
         {/* Mobile menu button */}
-        <button onClick={() => setMobileOpen(v => !v)} className="md:hidden ml-auto text-[#888] hover:text-white p-2">
+        <button onClick={() => setMobileOpen(v => !v)} className="md:hidden ml-auto text-[#666] hover:text-white p-2">
           {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </div>
@@ -69,20 +69,20 @@ function Navbar() {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}
-            className="md:hidden bg-[#0f0f0f] border-b border-[#1a1a1a] px-6 pb-4 space-y-1">
+            className="md:hidden bg-[#0a0a0a] border-b border-white/[0.06] px-6 pb-4 space-y-1">
             {[['Features', 'features'], ['Pricing', 'pricing'], ['Demo', 'demo']].map(([label, id]) => (
               <button key={id} onClick={() => scrollTo(id)}
-                className="block w-full text-left text-sm text-[#888] hover:text-white py-2.5 px-3 rounded-lg hover:bg-white/5 transition-colors">
+                className="block w-full text-left text-sm text-[#666] hover:text-white py-2.5 px-3 rounded-lg hover:bg-white/5 transition-colors">
                 {label}
               </button>
             ))}
             <div className="pt-2 flex flex-col gap-2">
               <Link href="/login" onClick={() => setMobileOpen(false)}
-                className="text-sm text-center text-[#888] py-2.5 border border-[#2a2a2a] rounded-lg hover:border-[#3a3a3a] transition-colors">
+                className="text-sm text-center text-[#666] py-2.5 border border-white/[0.08] rounded-lg hover:border-white/20 transition-colors">
                 Login
               </Link>
               <Link href="/signup" onClick={() => setMobileOpen(false)}
-                className="text-sm text-center bg-[#facc15] text-black font-semibold py-2.5 rounded-lg hover:bg-[#fbbf24] transition-colors">
+                className="text-sm text-center bg-white text-black font-semibold py-2.5 rounded-lg hover:bg-[#f0f0f0] transition-colors">
                 Get started free
               </Link>
             </div>
@@ -131,10 +131,10 @@ function InlineDemo() {
   }
 
   return (
-    <div className="bg-[#141414] border border-[#2a2a2a] rounded-2xl overflow-hidden shadow-2xl max-w-xl w-full mx-auto">
+    <div className="bg-[#111] border border-white/[0.08] rounded-2xl overflow-hidden shadow-2xl max-w-xl w-full mx-auto">
       {/* Progress */}
-      <div className="h-1 bg-[#1e1e1e]">
-        <motion.div className="h-full bg-[#facc15] rounded-full"
+      <div className="h-0.5 bg-white/[0.06]">
+        <motion.div className="h-full bg-white rounded-full"
           animate={{ width: done ? '100%' : `${progress}%` }}
           transition={{ duration: 0.4, ease: 'easeOut' }} />
       </div>
@@ -143,17 +143,17 @@ function InlineDemo() {
         {done ? (
           <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
             className="flex-1 flex flex-col items-center justify-center text-center gap-4">
-            <div className="w-14 h-14 bg-[#facc15] rounded-full flex items-center justify-center">
+            <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center">
               <Check className="w-7 h-7 text-black" strokeWidth={3} />
             </div>
             <div>
               <p className="font-bold text-lg">
                 Thanks{answers['q1'] ? `, ${answers['q1']}` : ''}!
               </p>
-              <p className="text-sm text-[#888] mt-1">That&rsquo;s the Askly experience.</p>
+              <p className="text-sm text-[#666] mt-1">That&rsquo;s the Askly experience.</p>
             </div>
             <button onClick={restart}
-              className="text-xs text-[#facc15] hover:underline mt-1 transition-colors">
+              className="text-xs text-white/40 hover:text-white mt-1 transition-colors">
               ↺ Try again
             </button>
           </motion.div>
@@ -163,13 +163,13 @@ function InlineDemo() {
               initial="enter" animate="center" exit="exit"
               transition={{ duration: 0.25, ease: 'easeOut' }}
               className="flex-1 flex flex-col">
-              <p className="text-xs text-[#555] font-medium mb-4 uppercase tracking-wider">
+              <p className="text-xs text-[#444] font-medium mb-4 uppercase tracking-wider">
                 {index + 1} / {DEMO_QUESTIONS.length}
               </p>
 
               <h3 className="text-lg font-bold mb-1">{q.text}</h3>
               {q.type === 'rating' && q.label && (
-                <p className="text-xs text-[#666] mb-5">{q.label}</p>
+                <p className="text-xs text-[#555] mb-5">{q.label}</p>
               )}
 
               <div className="mt-5 flex-1">
@@ -179,7 +179,7 @@ function InlineDemo() {
                     onChange={e => setAnswers(p => ({ ...p, [q.id]: e.target.value }))}
                     onKeyDown={e => e.key === 'Enter' && advance()}
                     placeholder={q.placeholder}
-                    className="w-full bg-transparent border-0 border-b-2 border-[#2a2a2a] focus:border-[#facc15] text-base text-white placeholder:text-[#333] pb-2 transition-colors"
+                    className="w-full bg-transparent border-0 border-b-2 border-white/[0.1] focus:border-white text-base text-white placeholder:text-[#333] pb-2 transition-colors outline-none"
                   />
                 )}
 
@@ -189,11 +189,11 @@ function InlineDemo() {
                       <button key={i} onClick={() => advance(opt)}
                         className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-sm text-left transition-all ${
                           answers[q.id] === opt
-                            ? 'border-[#facc15] bg-[#facc15]/10 text-[#facc15]'
-                            : 'border-[#2a2a2a] hover:border-[#3a3a3a] text-[#ddd]'
+                            ? 'border-white/30 bg-white/10 text-white'
+                            : 'border-white/[0.07] hover:border-white/[0.15] text-[#999]'
                         }`}>
                         <span className={`w-6 h-6 rounded-full border-2 flex items-center justify-center text-xs font-bold flex-shrink-0 ${
-                          answers[q.id] === opt ? 'border-[#facc15] bg-[#facc15] text-black' : 'border-[#444] text-[#555]'
+                          answers[q.id] === opt ? 'border-white bg-white text-black' : 'border-white/20 text-[#444]'
                         }`}>
                           {answers[q.id] === opt ? <Check className="w-3 h-3" /> : String.fromCharCode(65 + i)}
                         </span>
@@ -210,8 +210,8 @@ function InlineDemo() {
                         whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.95 }}
                         className={`w-12 h-12 rounded-xl border-2 font-bold transition-all ${
                           answers[q.id] === String(n)
-                            ? 'border-[#facc15] bg-[#facc15] text-black'
-                            : 'border-[#2a2a2a] hover:border-[#facc15]/50 text-[#888]'
+                            ? 'border-white bg-white text-black'
+                            : 'border-white/[0.1] hover:border-white/30 text-[#666]'
                         }`}>
                         {n}
                       </motion.button>
@@ -226,12 +226,12 @@ function InlineDemo() {
                         whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
                         className={`flex items-center gap-2 px-6 py-3 rounded-xl border-2 font-semibold transition-all ${
                           answers[q.id] === opt
-                            ? 'border-[#facc15] bg-[#facc15]/10 text-[#facc15]'
-                            : 'border-[#2a2a2a] hover:border-[#3a3a3a] text-[#888]'
+                            ? 'border-white/30 bg-white/10 text-white'
+                            : 'border-white/[0.08] hover:border-white/[0.2] text-[#666]'
                         }`}>
                         {opt === 'Yes'
-                          ? <Check className={`w-4 h-4 ${answers[q.id] === opt ? 'text-[#facc15]' : 'text-green-400'}`} />
-                          : <span className={answers[q.id] === opt ? 'text-[#facc15]' : 'text-red-400'}>✕</span>}
+                          ? <Check className={`w-4 h-4 ${answers[q.id] === opt ? 'text-white' : 'text-emerald-400'}`} />
+                          : <span className={answers[q.id] === opt ? 'text-white' : 'text-red-400'}>✕</span>}
                         {opt}
                       </motion.button>
                     ))}
@@ -242,10 +242,10 @@ function InlineDemo() {
               {(q.type === 'short_text') && (
                 <div className="flex items-center gap-3 mt-6">
                   <button onClick={() => advance()}
-                    className="flex items-center gap-2 bg-[#facc15] text-black font-bold px-5 py-2.5 rounded-xl hover:bg-[#fbbf24] transition-all text-sm">
+                    className="flex items-center gap-2 bg-white text-black font-bold px-5 py-2.5 rounded-xl hover:bg-[#f0f0f0] transition-all text-sm">
                     OK <ArrowRight className="w-3.5 h-3.5" />
                   </button>
-                  <span className="text-xs text-[#444]">press <kbd className="bg-[#1a1a1a] border border-[#2a2a2a] px-1.5 py-0.5 rounded text-[#555] text-xs">Enter ↵</kbd></span>
+                  <span className="text-xs text-[#333]">press <kbd className="bg-white/[0.05] border border-white/[0.08] px-1.5 py-0.5 rounded text-[#444] text-xs">Enter ↵</kbd></span>
                 </div>
               )}
             </motion.div>
@@ -313,17 +313,17 @@ export default function LandingPage() {
   const [annual, setAnnual] = useState(false)
 
   return (
-    <div className="min-h-screen bg-[#0f0f0f] text-[#f5f5f5]">
+    <div className="min-h-screen bg-[#0a0a0a] text-[#f5f5f5]">
       <Navbar />
 
       {/* ── Hero ── */}
       <section className="pt-40 pb-24 px-6 text-center max-w-5xl mx-auto">
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55 }}>
           {/* Social proof pill */}
-          <div className="inline-flex items-center gap-2 bg-[#1a1a1a] border border-[#2a2a2a] rounded-full px-4 py-2 text-sm text-[#888] mb-8">
+          <div className="inline-flex items-center gap-2 bg-white/[0.04] border border-white/[0.08] rounded-full px-4 py-2 text-sm text-[#666] mb-8">
             <div className="flex -space-x-1.5">
               {['#6366f1','#f59e0b','#10b981'].map((c, i) => (
-                <div key={i} style={{ background: c }} className="w-5 h-5 rounded-full border-2 border-[#1a1a1a]" />
+                <div key={i} style={{ background: c }} className="w-5 h-5 rounded-full border-2 border-[#0a0a0a]" />
               ))}
             </div>
             <span>Trusted by <span className="text-white font-medium">500+ teams</span></span>
@@ -331,30 +331,30 @@ export default function LandingPage() {
 
           <h1 className="text-5xl sm:text-7xl font-extrabold tracking-tight leading-[1.05] mb-6">
             Forms people<br />
-            <span className="text-[#facc15]">actually enjoy</span>
+            <span className="text-white">actually enjoy</span>
           </h1>
 
-          <p className="text-lg sm:text-xl text-[#888] max-w-2xl mx-auto mb-10 leading-relaxed">
+          <p className="text-lg sm:text-xl text-[#666] max-w-2xl mx-auto mb-10 leading-relaxed">
             Stop losing responses to boring forms. Askly turns your questions into a
             slick, one-at-a-time conversation that gets <span className="text-white">3× higher completion rates</span>.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link href="/signup"
-              className="inline-flex items-center gap-2 bg-[#facc15] text-black font-bold px-8 py-4 rounded-xl hover:bg-[#fbbf24] transition-all hover:scale-[1.02] active:scale-[0.98] text-base w-full sm:w-auto justify-center">
+              className="inline-flex items-center gap-2 bg-white text-black font-bold px-8 py-4 rounded-xl hover:bg-[#f0f0f0] transition-all hover:scale-[1.02] active:scale-[0.98] text-base w-full sm:w-auto justify-center">
               Start for free <ArrowRight className="w-4 h-4" />
             </Link>
             <button onClick={() => document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' })}
-              className="inline-flex items-center gap-2 bg-[#1a1a1a] text-[#f5f5f5] font-semibold px-8 py-4 rounded-xl border border-[#2a2a2a] hover:border-[#3a3a3a] hover:bg-[#222] transition-all text-base w-full sm:w-auto justify-center">
-              See how it works <ChevronRight className="w-4 h-4 text-[#666]" />
+              className="inline-flex items-center gap-2 bg-white/[0.05] text-[#f5f5f5] font-semibold px-8 py-4 rounded-xl border border-white/[0.08] hover:border-white/20 hover:bg-white/[0.08] transition-all text-base w-full sm:w-auto justify-center">
+              See how it works <ChevronRight className="w-4 h-4 text-[#555]" />
             </button>
           </div>
 
           {/* Trust badges */}
-          <div className="flex items-center justify-center gap-6 mt-10 text-xs text-[#555]">
+          <div className="flex items-center justify-center gap-6 mt-10 text-xs text-[#444]">
             {['No credit card required', 'Free forever plan', 'Set up in 2 minutes'].map((t, i) => (
               <span key={i} className="flex items-center gap-1.5">
-                <Check className="w-3.5 h-3.5 text-[#facc15]" />{t}
+                <Check className="w-3.5 h-3.5 text-white/40" />{t}
               </span>
             ))}
           </div>
@@ -362,15 +362,15 @@ export default function LandingPage() {
       </section>
 
       {/* ── Live Demo ── */}
-      <section id="demo" className="py-24 px-6 bg-[#0a0a0a]">
+      <section id="demo" className="py-24 px-6 bg-black/20">
         <div className="max-w-2xl mx-auto text-center mb-10">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }} transition={{ duration: 0.5 }}>
-            <span className="inline-block text-xs font-semibold text-[#facc15] uppercase tracking-widest mb-3">
+            <span className="inline-block text-xs font-semibold text-white/40 uppercase tracking-widest mb-3">
               Try it yourself
             </span>
             <h2 className="text-3xl sm:text-4xl font-bold mb-3">See the experience live</h2>
-            <p className="text-[#888]">This is exactly what your respondents will see. Go ahead — answer the questions.</p>
+            <p className="text-[#666]">This is exactly what your respondents will see. Go ahead — answer the questions.</p>
           </motion.div>
         </div>
         <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }}
@@ -385,9 +385,9 @@ export default function LandingPage() {
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }} transition={{ duration: 0.5 }}
             className="text-center mb-14">
-            <span className="inline-block text-xs font-semibold text-[#facc15] uppercase tracking-widest mb-3">Features</span>
+            <span className="inline-block text-xs font-semibold text-white/30 uppercase tracking-widest mb-3">Features</span>
             <h2 className="text-3xl sm:text-4xl font-bold mb-3">Everything you need, nothing you don&rsquo;t</h2>
-            <p className="text-[#888] max-w-xl mx-auto">Built for speed, designed for results. Ship your first form in under 5 minutes.</p>
+            <p className="text-[#666] max-w-xl mx-auto">Built for speed, designed for results. Ship your first form in under 5 minutes.</p>
           </motion.div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -395,12 +395,12 @@ export default function LandingPage() {
               <motion.div key={i}
                 initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }} transition={{ delay: i * 0.07, duration: 0.4 }}
-                className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-2xl p-6 hover:border-[#3a3a3a] transition-colors group">
-                <div className="w-10 h-10 bg-[#facc15]/10 rounded-xl flex items-center justify-center mb-4 group-hover:bg-[#facc15]/20 transition-colors">
-                  <f.icon className="w-5 h-5 text-[#facc15]" />
+                className="bg-white/[0.03] border border-white/[0.07] rounded-2xl p-6 hover:border-white/[0.14] transition-colors group">
+                <div className="w-10 h-10 bg-white/[0.06] rounded-xl flex items-center justify-center mb-4 group-hover:bg-white/[0.1] transition-colors">
+                  <f.icon className="w-5 h-5 text-white" />
                 </div>
                 <h3 className="font-semibold mb-1.5">{f.title}</h3>
-                <p className="text-sm text-[#888] leading-relaxed">{f.desc}</p>
+                <p className="text-sm text-[#666] leading-relaxed">{f.desc}</p>
               </motion.div>
             ))}
           </div>
@@ -408,25 +408,25 @@ export default function LandingPage() {
       </section>
 
       {/* ── Pricing ── */}
-      <section id="pricing" className="py-24 px-6 bg-[#0a0a0a]">
+      <section id="pricing" className="py-24 px-6 bg-black/20">
         <div className="max-w-5xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }} transition={{ duration: 0.5 }}
             className="text-center mb-12">
-            <span className="inline-block text-xs font-semibold text-[#facc15] uppercase tracking-widest mb-3">Pricing</span>
+            <span className="inline-block text-xs font-semibold text-white/30 uppercase tracking-widest mb-3">Pricing</span>
             <h2 className="text-3xl sm:text-4xl font-bold mb-3">Simple, transparent pricing</h2>
-            <p className="text-[#888] mb-8">Start free. Upgrade when you need to.</p>
+            <p className="text-[#666] mb-8">Start free. Upgrade when you need to.</p>
 
             {/* Annual toggle */}
-            <div className="inline-flex items-center gap-3 bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl p-1">
+            <div className="inline-flex items-center gap-3 bg-white/[0.04] border border-white/[0.08] rounded-xl p-1">
               <button onClick={() => setAnnual(false)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${!annual ? 'bg-[#facc15] text-black' : 'text-[#888] hover:text-white'}`}>
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${!annual ? 'bg-white text-black' : 'text-[#666] hover:text-white'}`}>
                 Monthly
               </button>
               <button onClick={() => setAnnual(true)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${annual ? 'bg-[#facc15] text-black' : 'text-[#888] hover:text-white'}`}>
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${annual ? 'bg-white text-black' : 'text-[#666] hover:text-white'}`}>
                 Annual
-                <span className={`text-xs font-bold px-1.5 py-0.5 rounded-md ${annual ? 'bg-black/20 text-black' : 'bg-[#facc15]/20 text-[#facc15]'}`}>
+                <span className={`text-xs font-bold px-1.5 py-0.5 rounded-md ${annual ? 'bg-black/20 text-black' : 'bg-white/10 text-white/60'}`}>
                   −20%
                 </span>
               </button>
@@ -444,11 +444,11 @@ export default function LandingPage() {
                   viewport={{ once: true }} transition={{ delay: i * 0.1, duration: 0.4 }}
                   className={`relative rounded-2xl p-6 flex flex-col ${
                     plan.highlight
-                      ? 'bg-[#facc15] text-black border-2 border-[#facc15]'
-                      : 'bg-[#1a1a1a] border border-[#2a2a2a]'
+                      ? 'bg-white text-black border-2 border-white'
+                      : 'bg-white/[0.03] border border-white/[0.08]'
                   }`}>
                   {plan.highlight && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-black text-[#facc15] text-xs font-bold px-3 py-1 rounded-full border border-[#facc15]/30">
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-black text-white text-xs font-bold px-3 py-1 rounded-full border border-white/20">
                       Most popular
                     </div>
                   )}
@@ -457,15 +457,15 @@ export default function LandingPage() {
                     <h3 className={`font-bold text-lg mb-1 ${plan.highlight ? 'text-black' : 'text-white'}`}>
                       {plan.name}
                     </h3>
-                    <p className={`text-sm mb-4 ${plan.highlight ? 'text-black/70' : 'text-[#888]'}`}>{plan.desc}</p>
+                    <p className={`text-sm mb-4 ${plan.highlight ? 'text-black/60' : 'text-[#666]'}`}>{plan.desc}</p>
                     <div className="flex items-end gap-1">
                       <span className={`text-4xl font-extrabold ${plan.highlight ? 'text-black' : 'text-white'}`}>
                         ${price}
                       </span>
-                      <span className={`text-sm mb-1.5 ${plan.highlight ? 'text-black/60' : 'text-[#666]'}`}>/mo</span>
+                      <span className={`text-sm mb-1.5 ${plan.highlight ? 'text-black/50' : 'text-[#555]'}`}>/mo</span>
                     </div>
                     {annual && plan.monthly > 0 && (
-                      <p className={`text-xs mt-1 ${plan.highlight ? 'text-black/60' : 'text-[#555]'}`}>
+                      <p className={`text-xs mt-1 ${plan.highlight ? 'text-black/50' : 'text-[#444]'}`}>
                         billed annually (${price * 12}/yr)
                       </p>
                     )}
@@ -473,8 +473,8 @@ export default function LandingPage() {
 
                   <ul className="space-y-2.5 mb-8 flex-1">
                     {plan.features.map((feat, j) => (
-                      <li key={j} className={`flex items-center gap-2.5 text-sm ${plan.highlight ? 'text-black' : 'text-[#ccc]'}`}>
-                        <Check className={`w-4 h-4 flex-shrink-0 ${plan.highlight ? 'text-black' : 'text-[#facc15]'}`} />
+                      <li key={j} className={`flex items-center gap-2.5 text-sm ${plan.highlight ? 'text-black' : 'text-[#999]'}`}>
+                        <Check className={`w-4 h-4 flex-shrink-0 ${plan.highlight ? 'text-black' : 'text-white/40'}`} />
                         {feat}
                       </li>
                     ))}
@@ -483,8 +483,8 @@ export default function LandingPage() {
                   <Link href={plan.href}
                     className={`w-full text-center py-3 rounded-xl font-bold text-sm transition-all ${
                       plan.highlight
-                        ? 'bg-black text-[#facc15] hover:bg-[#111]'
-                        : 'bg-[#facc15] text-black hover:bg-[#fbbf24]'
+                        ? 'bg-black text-white hover:bg-[#111]'
+                        : 'bg-white text-black hover:bg-[#f0f0f0]'
                     }`}>
                     {plan.cta}
                   </Link>
@@ -502,10 +502,10 @@ export default function LandingPage() {
             viewport={{ once: true }} transition={{ duration: 0.5 }}
             className="text-center mb-14">
             <div className="flex items-center justify-center gap-1 mb-4">
-              {[...Array(5)].map((_, i) => <Star key={i} className="w-5 h-5 fill-[#facc15] text-[#facc15]" />)}
+              {[...Array(5)].map((_, i) => <Star key={i} className="w-5 h-5 fill-white/20 text-white/20" />)}
             </div>
             <h2 className="text-3xl sm:text-4xl font-bold mb-3">Teams love Askly</h2>
-            <p className="text-[#888]">Don&rsquo;t take our word for it.</p>
+            <p className="text-[#666]">Don&rsquo;t take our word for it.</p>
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -513,11 +513,11 @@ export default function LandingPage() {
               <motion.div key={i}
                 initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }} transition={{ delay: i * 0.1, duration: 0.4 }}
-                className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-2xl p-6 hover:border-[#3a3a3a] transition-colors">
+                className="bg-white/[0.03] border border-white/[0.07] rounded-2xl p-6 hover:border-white/[0.12] transition-colors">
                 <div className="flex items-center gap-1 mb-4">
-                  {[...Array(5)].map((_, j) => <Star key={j} className="w-3.5 h-3.5 fill-[#facc15] text-[#facc15]" />)}
+                  {[...Array(5)].map((_, j) => <Star key={j} className="w-3.5 h-3.5 fill-white/20 text-white/20" />)}
                 </div>
-                <p className="text-sm text-[#ccc] leading-relaxed mb-6">&ldquo;{t.text}&rdquo;</p>
+                <p className="text-sm text-[#888] leading-relaxed mb-6">&ldquo;{t.text}&rdquo;</p>
                 <div className="flex items-center gap-3">
                   <div style={{ background: t.color }}
                     className="w-9 h-9 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
@@ -525,7 +525,7 @@ export default function LandingPage() {
                   </div>
                   <div>
                     <p className="text-sm font-semibold">{t.name}</p>
-                    <p className="text-xs text-[#666]">{t.role}, {t.company}</p>
+                    <p className="text-xs text-[#555]">{t.role}, {t.company}</p>
                   </div>
                 </div>
               </motion.div>
@@ -535,34 +535,34 @@ export default function LandingPage() {
       </section>
 
       {/* ── CTA Banner ── */}
-      <section className="py-24 px-6 bg-[#0a0a0a]">
+      <section className="py-24 px-6 bg-black/20">
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }} transition={{ duration: 0.5 }}
           className="max-w-2xl mx-auto text-center">
           <h2 className="text-3xl sm:text-5xl font-extrabold mb-4 leading-tight">
-            Ready to build forms people <span className="text-[#facc15]">love</span>?
+            Ready to build forms people <span className="text-white">love</span>?
           </h2>
-          <p className="text-[#888] mb-8">Join 500+ teams using Askly to collect better responses.</p>
+          <p className="text-[#666] mb-8">Join 500+ teams using Askly to collect better responses.</p>
           <Link href="/signup"
-            className="inline-flex items-center gap-2 bg-[#facc15] text-black font-bold px-10 py-4 rounded-xl hover:bg-[#fbbf24] transition-all hover:scale-[1.02] active:scale-[0.98] text-base">
+            className="inline-flex items-center gap-2 bg-white text-black font-bold px-10 py-4 rounded-xl hover:bg-[#f0f0f0] transition-all hover:scale-[1.02] active:scale-[0.98] text-base">
             Start for free <ArrowRight className="w-4 h-4" />
           </Link>
-          <p className="text-xs text-[#555] mt-4">No credit card required · Free forever plan available</p>
+          <p className="text-xs text-[#444] mt-4">No credit card required · Free forever plan available</p>
         </motion.div>
       </section>
 
       {/* ── Footer ── */}
-      <footer className="border-t border-[#1a1a1a] py-12 px-6">
+      <footer className="border-t border-white/[0.06] py-12 px-6">
         <div className="max-w-5xl mx-auto">
           <div className="flex flex-col md:flex-row items-center md:items-start justify-between gap-8">
             <div>
-              <div className="flex items-center gap-2 mb-2">
-                <div className="w-6 h-6 bg-[#facc15] rounded-md flex items-center justify-center">
+              <div className="flex items-center gap-2.5 mb-2">
+                <div className="w-6 h-6 bg-white rounded-md flex items-center justify-center">
                   <span className="text-black font-black text-xs">A</span>
                 </div>
-                <span className="font-bold">Askly</span>
+                <span className="font-semibold tracking-tight">Askly</span>
               </div>
-              <p className="text-xs text-[#555] max-w-xs">
+              <p className="text-xs text-[#444] max-w-xs">
                 Beautiful, conversational forms that get real answers from real people.
               </p>
             </div>
@@ -572,7 +572,7 @@ export default function LandingPage() {
                 <p className="font-semibold mb-3 text-white text-xs uppercase tracking-wider">Product</p>
                 <div className="space-y-2">
                   {[['Features', '#features'], ['Pricing', '#pricing'], ['Demo', '#demo']].map(([l, h]) => (
-                    <a key={l} href={h} className="block text-[#666] hover:text-white transition-colors text-sm">{l}</a>
+                    <a key={l} href={h} className="block text-[#555] hover:text-white transition-colors text-sm">{l}</a>
                   ))}
                 </div>
               </div>
@@ -580,16 +580,16 @@ export default function LandingPage() {
                 <p className="font-semibold mb-3 text-white text-xs uppercase tracking-wider">Company</p>
                 <div className="space-y-2">
                   {[['Blog', '#'], ['Docs', '#'], ['Support', '#']].map(([l, h]) => (
-                    <a key={l} href={h} className="block text-[#666] hover:text-white transition-colors text-sm">{l}</a>
+                    <a key={l} href={h} className="block text-[#555] hover:text-white transition-colors text-sm">{l}</a>
                   ))}
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="mt-10 pt-6 border-t border-[#1a1a1a] flex flex-col sm:flex-row items-center justify-between gap-3">
-            <p className="text-xs text-[#444]">© {new Date().getFullYear()} Askly. All rights reserved.</p>
-            <div className="flex gap-4 text-xs text-[#555]">
+          <div className="mt-10 pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p className="text-xs text-[#333]">© {new Date().getFullYear()} Askly. All rights reserved.</p>
+            <div className="flex gap-4 text-xs text-[#444]">
               <a href="#" className="hover:text-white transition-colors">Privacy</a>
               <a href="#" className="hover:text-white transition-colors">Terms</a>
             </div>

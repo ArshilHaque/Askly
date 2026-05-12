@@ -51,43 +51,43 @@ export default function ResponsesView({ form, questions, responses, answers }: P
     : responses
 
   return (
-    <div className="min-h-screen bg-[#0f0f0f]">
-      <header className="h-14 bg-[#0f0f0f] border-b border-[#1a1a1a] flex items-center px-6 sticky top-0 z-40">
-        <div className="flex items-center gap-2 mr-auto">
-          <div className="w-6 h-6 bg-[#facc15] rounded-md flex items-center justify-center">
+    <div className="min-h-screen bg-[#0a0a0a]">
+      <header className="h-14 bg-[#0a0a0a]/90 backdrop-blur-sm border-b border-white/[0.06] flex items-center px-6 sticky top-0 z-40">
+        <div className="flex items-center gap-2.5 mr-auto">
+          <div className="w-6 h-6 bg-white rounded-md flex items-center justify-center">
             <span className="text-black font-black text-xs">A</span>
           </div>
-          <span className="font-bold">Askly</span>
+          <span className="font-semibold tracking-tight">Askly</span>
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto px-6 py-8">
         <div className="flex items-start gap-4 mb-6 flex-wrap">
-          <Link href="/dashboard" className="p-2 text-[#666] hover:text-white hover:bg-[#1a1a1a] rounded-lg transition-colors mt-0.5">
+          <Link href="/dashboard" className="p-2 text-[#444] hover:text-white hover:bg-white/[0.05] rounded-lg transition-colors mt-0.5">
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div className="flex-1 min-w-0">
-            <h1 className="text-xl font-bold truncate">{form.title}</h1>
+            <h1 className="text-xl font-bold truncate tracking-tight">{form.title}</h1>
             <div className="flex items-center gap-3 mt-1">
-              <span className="flex items-center gap-1.5 text-sm text-[#888]">
-                <BarChart3 className="w-3.5 h-3.5 text-[#facc15]" />
+              <span className="flex items-center gap-1.5 text-sm text-[#555]">
+                <BarChart3 className="w-3.5 h-3.5" />
                 {responses.length} response{responses.length !== 1 ? 's' : ''}
               </span>
               <a href={`/f/${form.slug}`} target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-1 text-xs text-[#555] hover:text-[#facc15] transition-colors">
+                className="flex items-center gap-1 text-xs text-[#444] hover:text-white transition-colors">
                 <ExternalLink className="w-3 h-3" /> Open form
               </a>
             </div>
           </div>
           <div className="flex items-center gap-3 flex-wrap">
             <input value={filter} onChange={e => setFilter(e.target.value)} placeholder="Search responses…"
-              className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl px-4 py-2 text-sm text-white placeholder:text-[#444] focus:border-[#facc15] transition-colors w-52" />
+              className="bg-white/[0.04] border border-white/[0.08] rounded-xl px-4 py-2 text-sm text-white placeholder:text-[#333] focus:border-white/30 transition-colors w-52 outline-none" />
             <button onClick={exportCSV} disabled={responses.length === 0}
-              className="flex items-center gap-2 bg-[#1a1a1a] border border-[#2a2a2a] hover:border-[#3a3a3a] text-sm font-medium px-4 py-2 rounded-xl transition-colors disabled:opacity-40">
+              className="flex items-center gap-2 bg-white/[0.04] border border-white/[0.08] hover:border-white/20 text-sm font-medium px-4 py-2 rounded-xl transition-colors disabled:opacity-40">
               <Download className="w-4 h-4" /> Export CSV
             </button>
             <Link href={`/builder/${form.id}`}
-              className="bg-[#facc15] text-black text-sm font-bold px-4 py-2 rounded-xl hover:bg-[#fbbf24] transition-colors">
+              className="bg-white text-black text-sm font-bold px-4 py-2 rounded-xl hover:bg-[#f0f0f0] transition-colors">
               Edit form
             </Link>
           </div>
@@ -96,25 +96,25 @@ export default function ResponsesView({ form, questions, responses, answers }: P
         {responses.length === 0 ? (
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
             className="flex flex-col items-center justify-center py-24 text-center">
-            <div className="w-16 h-16 bg-[#1a1a1a] border border-[#2a2a2a] rounded-2xl flex items-center justify-center mb-5">
-              <Inbox className="w-7 h-7 text-[#444]" />
+            <div className="w-16 h-16 bg-white/[0.04] border border-white/[0.07] rounded-2xl flex items-center justify-center mb-5">
+              <Inbox className="w-7 h-7 text-[#333]" />
             </div>
             <h2 className="text-lg font-semibold mb-2">No responses yet</h2>
-            <p className="text-[#888] text-sm mb-4">Share your form to start collecting responses</p>
+            <p className="text-[#555] text-sm mb-4">Share your form to start collecting responses</p>
             <a href={`/f/${form.slug}`} target="_blank" rel="noopener noreferrer"
-              className="text-sm text-[#facc15] hover:underline font-medium">Open form →</a>
+              className="text-sm text-white hover:underline font-medium">Open form →</a>
           </motion.div>
         ) : (
           <>
-            <div className="overflow-x-auto rounded-2xl border border-[#2a2a2a]">
+            <div className="overflow-x-auto rounded-2xl border border-white/[0.07]">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="bg-[#1a1a1a] border-b border-[#2a2a2a]">
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-[#555] uppercase tracking-wider">#</th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold text-[#555] uppercase tracking-wider whitespace-nowrap">Submitted</th>
+                  <tr className="bg-white/[0.03] border-b border-white/[0.06]">
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-[#333] uppercase tracking-wider">#</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold text-[#333] uppercase tracking-wider whitespace-nowrap">Submitted</th>
                     {questions.map(q => (
                       <th key={q.id} className="text-left px-4 py-3 min-w-36 max-w-56">
-                        <span className="block truncate text-xs font-medium text-[#888]">{q.title || 'Untitled'}</span>
+                        <span className="block truncate text-xs font-medium text-[#555]">{q.title || 'Untitled'}</span>
                       </th>
                     ))}
                   </tr>
@@ -124,14 +124,14 @@ export default function ResponsesView({ form, questions, responses, answers }: P
                     <motion.tr key={r.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                       transition={{ delay: i * 0.03 }}
                       onClick={() => setSelectedResponse(r)}
-                      className="border-b border-[#141414] hover:bg-[#111] transition-colors cursor-pointer">
-                      <td className="px-4 py-3 text-[#555] text-xs">{filtered.length - i}</td>
-                      <td className="px-4 py-3 text-[#777] whitespace-nowrap text-xs">{fmtFull(r.submitted_at)}</td>
+                      className="border-b border-white/[0.04] hover:bg-white/[0.03] transition-colors cursor-pointer">
+                      <td className="px-4 py-3 text-[#333] text-xs">{filtered.length - i}</td>
+                      <td className="px-4 py-3 text-[#555] whitespace-nowrap text-xs">{fmtFull(r.submitted_at)}</td>
                       {questions.map(q => {
                         const val = getAnswer(r.id, q.id)
                         return (
                           <td key={q.id} className="px-4 py-3 max-w-56">
-                            <span className={`block truncate text-sm ${val ? 'text-[#ddd]' : 'text-[#333]'}`}>
+                            <span className={`block truncate text-sm ${val ? 'text-[#ccc]' : 'text-[#2a2a2a]'}`}>
                               {val || '—'}
                             </span>
                           </td>
@@ -142,10 +142,10 @@ export default function ResponsesView({ form, questions, responses, answers }: P
                 </tbody>
               </table>
               {filtered.length === 0 && filter && (
-                <div className="text-center py-10 text-[#444] text-sm">No responses match &ldquo;{filter}&rdquo;</div>
+                <div className="text-center py-10 text-[#333] text-sm">No responses match &ldquo;{filter}&rdquo;</div>
               )}
             </div>
-            <p className="text-xs text-[#444] mt-3 text-right">Showing {filtered.length} of {responses.length} responses</p>
+            <p className="text-xs text-[#333] mt-3 text-right">Showing {filtered.length} of {responses.length} responses</p>
           </>
         )}
       </main>
@@ -155,20 +155,20 @@ export default function ResponsesView({ form, questions, responses, answers }: P
         {selectedResponse && (
           <>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/50 z-40" onClick={() => setSelectedResponse(null)} />
+              className="fixed inset-0 bg-black/60 z-40" onClick={() => setSelectedResponse(null)} />
             <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-              className="fixed right-0 top-0 bottom-0 w-full max-w-md bg-[#141414] border-l border-[#2a2a2a] z-50 flex flex-col shadow-2xl">
-              <div className="flex items-center justify-between px-5 py-4 border-b border-[#1e1e1e] flex-shrink-0">
+              className="fixed right-0 top-0 bottom-0 w-full max-w-md bg-[#0f0f0f] border-l border-white/[0.08] z-50 flex flex-col shadow-2xl">
+              <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06] flex-shrink-0">
                 <div>
                   <h3 className="font-semibold text-sm">Response detail</h3>
-                  <div className="flex items-center gap-1.5 text-xs text-[#555] mt-0.5">
+                  <div className="flex items-center gap-1.5 text-xs text-[#444] mt-0.5">
                     <Calendar className="w-3 h-3" />
                     {fmtFull(selectedResponse.submitted_at)}
                   </div>
                 </div>
                 <button onClick={() => setSelectedResponse(null)}
-                  className="p-1.5 text-[#666] hover:text-white hover:bg-[#222] rounded-lg transition-colors">
+                  className="p-1.5 text-[#444] hover:text-white hover:bg-white/[0.05] rounded-lg transition-colors">
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -177,22 +177,22 @@ export default function ResponsesView({ form, questions, responses, answers }: P
                   const val = getAnswer(selectedResponse.id, q.id)
                   return (
                     <div key={q.id}>
-                      <p className="text-xs text-[#555] uppercase tracking-wider font-medium mb-1">
+                      <p className="text-xs text-[#444] uppercase tracking-wider font-medium mb-1">
                         {i + 1}. {q.title || 'Untitled question'}
                       </p>
-                      <div className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl px-4 py-3 text-sm">
+                      <div className="bg-white/[0.03] border border-white/[0.07] rounded-xl px-4 py-3 text-sm">
                         {val ? (
                           <span className="text-white break-words">{val}</span>
                         ) : (
-                          <span className="text-[#444] italic">No answer</span>
+                          <span className="text-[#333] italic">No answer</span>
                         )}
                       </div>
                     </div>
                   )
                 })}
               </div>
-              <div className="px-5 py-4 border-t border-[#1e1e1e] flex-shrink-0">
-                <p className="text-xs text-[#444] text-center">
+              <div className="px-5 py-4 border-t border-white/[0.06] flex-shrink-0">
+                <p className="text-xs text-[#333] text-center">
                   Submitted {fmtShort(selectedResponse.submitted_at)}
                 </p>
               </div>

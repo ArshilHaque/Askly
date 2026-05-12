@@ -49,18 +49,18 @@ function SortableItem({ q, selected, onSelect, onDelete }: {
       style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.4 : 1 }}
       onClick={onSelect}
       className={`group flex items-center gap-2 px-3 py-2.5 rounded-xl cursor-pointer transition-colors ${
-        selected ? 'bg-[#facc15]/10 border border-[#facc15]/30' : 'hover:bg-[#1e1e1e] border border-transparent'
+        selected ? 'bg-white/[0.07] border border-white/[0.12]' : 'hover:bg-white/[0.04] border border-transparent'
       }`}>
       <button {...attributes} {...listeners} onClick={e => e.stopPropagation()}
         className="text-[#333] hover:text-[#666] cursor-grab active:cursor-grabbing flex-shrink-0">
         <GripVertical className="w-4 h-4" />
       </button>
-      <Icon className={`w-3.5 h-3.5 flex-shrink-0 ${selected ? 'text-[#facc15]' : 'text-[#555]'}`} />
-      <span className={`text-xs flex-1 truncate ${selected ? 'text-white font-medium' : 'text-[#999]'}`}>
-        {q.title || <span className="italic text-[#555]">Untitled</span>}
+      <Icon className={`w-3.5 h-3.5 flex-shrink-0 ${selected ? 'text-white' : 'text-[#444]'}`} />
+      <span className={`text-xs flex-1 truncate ${selected ? 'text-white font-medium' : 'text-[#888]'}`}>
+        {q.title || <span className="italic text-[#444]">Untitled</span>}
       </span>
       <button onClick={e => { e.stopPropagation(); onDelete() }}
-        className="opacity-0 group-hover:opacity-100 p-1 rounded text-[#555] hover:text-red-400 hover:bg-red-400/10 transition-all">
+        className="opacity-0 group-hover:opacity-100 p-1 rounded text-[#444] hover:text-red-400 hover:bg-red-400/10 transition-all">
         <Trash2 className="w-3.5 h-3.5" />
       </button>
     </div>
@@ -172,23 +172,22 @@ export default function BuilderClient({ form, initialQuestions }: { form: Form; 
 
   return (
     <>
-      <div className="h-screen bg-[#0f0f0f] flex flex-col overflow-hidden">
+      <div className="h-screen bg-[#0a0a0a] flex flex-col overflow-hidden">
         {/* Top bar */}
-        <header className="h-14 border-b border-[#1a1a1a] flex items-center px-4 gap-3 flex-shrink-0">
-          <Link href="/dashboard" className="p-2 text-[#666] hover:text-white hover:bg-[#1a1a1a] rounded-lg transition-colors">
+        <header className="h-13 border-b border-white/[0.06] flex items-center px-4 gap-3 flex-shrink-0">
+          <Link href="/dashboard" className="p-2 text-[#444] hover:text-white hover:bg-white/[0.05] rounded-lg transition-colors">
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <input value={title} onChange={e => handleTitleChange(e.target.value)}
-            className="bg-transparent text-sm font-semibold text-white flex-1 min-w-0 focus:outline-none placeholder:text-[#444]"
+            className="bg-transparent text-sm font-semibold text-white flex-1 min-w-0 focus:outline-none placeholder:text-[#333]"
             placeholder="Form title…" />
           <div className="flex items-center gap-2 ml-auto">
-            {saving && <span className="text-xs text-[#555] flex items-center gap-1"><Loader2 className="w-3 h-3 animate-spin" />Saving</span>}
+            {saving && <span className="text-xs text-[#444] flex items-center gap-1"><Loader2 className="w-3 h-3 animate-spin" />Saving</span>}
 
-            {/* Status badge */}
             <span className={`text-xs px-2 py-1 rounded-lg font-medium border ${
               status === 'live'
-                ? 'text-green-400 bg-green-400/10 border-green-400/20'
-                : 'text-[#555] bg-[#1a1a1a] border-[#2a2a2a]'
+                ? 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20'
+                : 'text-[#444] bg-transparent border-white/[0.07]'
             }`}>
               {status === 'live' ? '● Live' : '○ Draft'}
             </span>
@@ -196,19 +195,19 @@ export default function BuilderClient({ form, initialQuestions }: { form: Form; 
             <button onClick={togglePublish} disabled={publishing}
               className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg transition-colors disabled:opacity-60 ${
                 status === 'live'
-                  ? 'bg-[#1a1a1a] border border-[#2a2a2a] text-[#888] hover:text-red-400 hover:border-red-400/30'
-                  : 'bg-green-500 hover:bg-green-400 text-black'
+                  ? 'bg-transparent border border-white/[0.1] text-[#777] hover:text-red-400 hover:border-red-400/30'
+                  : 'bg-emerald-500 hover:bg-emerald-400 text-black'
               }`}>
               {publishing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : status === 'live' ? <EyeOff className="w-3.5 h-3.5" /> : <Globe className="w-3.5 h-3.5" />}
               {status === 'live' ? 'Unpublish' : 'Publish'}
             </button>
 
             <button onClick={() => setShowEmbed(true)}
-              className="flex items-center gap-1.5 text-xs text-[#888] hover:text-white bg-[#1a1a1a] hover:bg-[#222] border border-[#2a2a2a] px-3 py-2 rounded-lg transition-colors">
-              <Share2 className="w-3.5 h-3.5" /> Share &amp; Embed
+              className="flex items-center gap-1.5 text-xs text-[#777] hover:text-white bg-transparent hover:bg-white/[0.05] border border-white/[0.08] px-3 py-2 rounded-lg transition-colors">
+              <Share2 className="w-3.5 h-3.5" /> Share
             </button>
             <Link href={`/f/${form.slug}`} target="_blank"
-              className="flex items-center gap-1.5 text-xs text-black font-semibold bg-[#facc15] hover:bg-[#fbbf24] px-3 py-2 rounded-lg transition-colors">
+              className="flex items-center gap-1.5 text-xs text-black font-semibold bg-white hover:bg-[#f0f0f0] px-3 py-2 rounded-lg transition-colors">
               <ExternalLink className="w-3.5 h-3.5" /> Preview
             </Link>
           </div>
@@ -216,17 +215,17 @@ export default function BuilderClient({ form, initialQuestions }: { form: Form; 
 
         <div className="flex flex-1 overflow-hidden">
           {/* Sidebar */}
-          <aside className="w-60 border-r border-[#1a1a1a] flex flex-col overflow-hidden flex-shrink-0">
-            <div className="flex border-b border-[#1a1a1a] flex-shrink-0">
+          <aside className="w-56 border-r border-white/[0.06] flex flex-col overflow-hidden flex-shrink-0">
+            <div className="flex border-b border-white/[0.06] flex-shrink-0">
               <button onClick={() => setSidebarTab('questions')}
                 className={`flex items-center gap-1.5 flex-1 justify-center py-2.5 text-xs font-medium transition-colors border-b-2 ${
-                  sidebarTab === 'questions' ? 'border-[#facc15] text-[#facc15]' : 'border-transparent text-[#666] hover:text-white'
+                  sidebarTab === 'questions' ? 'border-white text-white' : 'border-transparent text-[#555] hover:text-white'
                 }`}>
                 <LayoutList className="w-3.5 h-3.5" /> Questions
               </button>
               <button onClick={() => setSidebarTab('design')}
                 className={`flex items-center gap-1.5 flex-1 justify-center py-2.5 text-xs font-medium transition-colors border-b-2 ${
-                  sidebarTab === 'design' ? 'border-[#facc15] text-[#facc15]' : 'border-transparent text-[#666] hover:text-white'
+                  sidebarTab === 'design' ? 'border-white text-white' : 'border-transparent text-[#555] hover:text-white'
                 }`}>
                 <Palette className="w-3.5 h-3.5" /> Design
               </button>
@@ -234,9 +233,9 @@ export default function BuilderClient({ form, initialQuestions }: { form: Form; 
 
             {sidebarTab === 'questions' ? (
               <>
-                <div className="p-3 border-b border-[#1a1a1a] relative flex-shrink-0">
+                <div className="p-3 border-b border-white/[0.06] relative flex-shrink-0">
                   <button onClick={() => setShowTypeMenu(v => !v)} disabled={adding}
-                    className="w-full flex items-center justify-center gap-2 bg-[#facc15] text-black text-xs font-bold px-3 py-2.5 rounded-xl hover:bg-[#fbbf24] transition-colors disabled:opacity-60">
+                    className="w-full flex items-center justify-center gap-2 bg-white text-black text-xs font-bold px-3 py-2.5 rounded-xl hover:bg-[#f0f0f0] transition-colors disabled:opacity-60">
                     {adding ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
                     Add question <ChevronDown className="w-3 h-3 ml-auto" />
                   </button>
@@ -244,11 +243,11 @@ export default function BuilderClient({ form, initialQuestions }: { form: Form; 
                     {showTypeMenu && (
                       <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
                         transition={{ duration: 0.12 }}
-                        className="absolute top-full left-3 right-3 mt-1 bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl overflow-hidden shadow-2xl z-50">
+                        className="absolute top-full left-3 right-3 mt-1 bg-[#161616] border border-white/[0.08] rounded-xl overflow-hidden shadow-2xl z-50">
                         {QTYPES.map(({ type, label, icon: Icon }) => (
                           <button key={type} onClick={() => addQuestion(type)}
-                            className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[#bbb] hover:bg-[#252525] hover:text-white transition-colors text-left">
-                            <Icon className="w-3.5 h-3.5 text-[#555]" />{label}
+                            className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs text-[#999] hover:bg-white/[0.05] hover:text-white transition-colors text-left">
+                            <Icon className="w-3.5 h-3.5 text-[#444]" />{label}
                           </button>
                         ))}
                       </motion.div>
@@ -257,7 +256,7 @@ export default function BuilderClient({ form, initialQuestions }: { form: Form; 
                 </div>
                 <div className="flex-1 overflow-y-auto p-2">
                   {questions.length === 0 ? (
-                    <p className="text-xs text-[#444] text-center py-8 px-2">Add your first question above</p>
+                    <p className="text-xs text-[#333] text-center py-8 px-2">Add your first question above</p>
                   ) : (
                     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
                       <SortableContext items={questions.map(q => q.id)} strategy={verticalListSortingStrategy}>
@@ -283,16 +282,21 @@ export default function BuilderClient({ form, initialQuestions }: { form: Form; 
           {/* Main content */}
           <main className="flex-1 overflow-hidden flex">
             {sidebarTab === 'questions' ? (
-              <div className="flex-1 overflow-y-auto bg-[#0d0d0d]">
-                {selected ? (
-                  <QuestionEditor key={selected.id} question={selected} onChange={c => updateQuestion(selected.id, c)} />
-                ) : (
-                  <div className="flex flex-col items-center justify-center h-full text-center p-8 text-[#444]">
-                    <Type className="w-10 h-10 mb-3 opacity-30" />
-                    <p className="text-sm">{questions.length === 0 ? 'Add a question to get started' : 'Select a question'}</p>
-                  </div>
-                )}
-              </div>
+              <>
+                {/* Question editor */}
+                <div className="flex-1 overflow-y-auto bg-[#080808]">
+                  {selected ? (
+                    <QuestionEditor key={selected.id} question={selected} onChange={c => updateQuestion(selected.id, c)} />
+                  ) : (
+                    <div className="flex flex-col items-center justify-center h-full text-center p-8 text-[#333]">
+                      <Type className="w-10 h-10 mb-3 opacity-20" />
+                      <p className="text-sm">{questions.length === 0 ? 'Add a question to get started' : 'Select a question'}</p>
+                    </div>
+                  )}
+                </div>
+                {/* Live preview */}
+                <LivePreview design={design} question={selected} formTitle={title} />
+              </>
             ) : (
               <DesignPreview design={design} questions={questions} formTitle={title} />
             )}
@@ -309,6 +313,97 @@ export default function BuilderClient({ form, initialQuestions }: { form: Form; 
   )
 }
 
+function LivePreview({ design, question, formTitle }: { design: FormDesign; question: Question | null; formTitle: string }) {
+  const tokens = getThemeTokens(design.theme)
+  const btnRadius = getButtonRadius(design.buttonStyle)
+  const accentContrast = getContrastColor(design.accent)
+  const bgStyle = getBgStyle(design)
+  const isImageBg = design.bg.type === 'image' && design.bg.imageUrl
+
+  return (
+    <div className="w-80 border-l border-white/[0.06] flex flex-col flex-shrink-0 overflow-hidden">
+      <div className="px-4 py-2.5 border-b border-white/[0.06] flex items-center gap-2 flex-shrink-0">
+        <span className="text-[11px] font-medium text-[#444] uppercase tracking-wider">Live Preview</span>
+      </div>
+      <div className="flex-1 overflow-hidden relative" style={{ fontFamily: `'${design.font}', sans-serif` }}>
+        <div className="absolute inset-0"
+          style={isImageBg
+            ? { backgroundImage: bgStyle as string, backgroundSize: 'cover', backgroundPosition: 'center' }
+            : { background: bgStyle }}>
+          {/* Progress bar */}
+          <div className="h-0.5 w-full" style={{ background: `${tokens.border}40` }}>
+            <div className="h-full w-1/3 rounded-full" style={{ background: design.accent }} />
+          </div>
+          <div className="flex flex-col items-center justify-center h-full px-6 pb-16">
+            {question ? (
+              <div className="w-full">
+                {question.description && (
+                  <p className="text-xs mb-3 leading-relaxed" style={{ color: tokens.textMuted }}>{question.description}</p>
+                )}
+                <h2 className="text-lg font-bold leading-snug mb-5" style={{ color: tokens.text }}>
+                  {question.title || <span style={{ opacity: 0.3 }}>Untitled question</span>}
+                  {question.required && <span className="ml-1" style={{ color: design.accent }}>*</span>}
+                </h2>
+
+                {(question.type === 'multiple_choice' || question.type === 'dropdown') ? (
+                  <div className="space-y-2">
+                    {(question.options ?? []).slice(0, 4).map((opt, i) => (
+                      <div key={i} className="flex items-center gap-3 px-3 py-2.5 rounded-xl border"
+                        style={{ borderColor: i === 0 ? design.accent : tokens.border, background: i === 0 ? `${design.accent}12` : 'transparent', color: i === 0 ? design.accent : tokens.text }}>
+                        <span className="w-5 h-5 rounded-full border flex items-center justify-center text-[10px] font-bold flex-shrink-0"
+                          style={{ borderColor: i === 0 ? design.accent : tokens.border, background: i === 0 ? design.accent : 'transparent', color: i === 0 ? accentContrast : tokens.textMuted }}>
+                          {i === 0 ? '✓' : String.fromCharCode(65 + i)}
+                        </span>
+                        <span className="text-xs font-medium">{opt}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : question.type === 'rating' ? (
+                  <div className="flex gap-2">
+                    {[1,2,3,4,5].map(n => (
+                      <div key={n} className="flex-1 h-10 rounded-lg border flex items-center justify-center text-sm font-bold"
+                        style={{ borderColor: n === 3 ? design.accent : tokens.border, background: n === 3 ? design.accent : 'transparent', color: n === 3 ? accentContrast : tokens.textMuted }}>
+                        {n}
+                      </div>
+                    ))}
+                  </div>
+                ) : question.type === 'yes_no' ? (
+                  <div className="flex gap-3">
+                    {['Yes', 'No'].map((opt, i) => (
+                      <div key={opt} className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl border font-semibold text-sm"
+                        style={{ borderColor: i === 0 ? design.accent : tokens.border, background: i === 0 ? `${design.accent}12` : 'transparent', color: i === 0 ? design.accent : tokens.textMuted }}>
+                        {opt}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="border-b-2 pb-2" style={{ borderColor: design.accent }}>
+                    <span className="text-sm" style={{ color: tokens.textMuted }}>
+                      {question.settings?.placeholder || 'Type your answer…'}
+                    </span>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="text-center w-full">
+                <p className="text-base font-bold mb-1" style={{ color: tokens.text }}>{formTitle || 'Untitled form'}</p>
+                <p className="text-xs" style={{ color: tokens.textMuted }}>Select a question to preview</p>
+              </div>
+            )}
+          </div>
+          {/* OK button */}
+          <div className="absolute bottom-0 left-0 right-0 px-4 pb-4 pt-8 flex justify-center"
+            style={{ background: `linear-gradient(to top, ${isImageBg ? 'rgba(0,0,0,0.7)' : (design.bg.type === 'solid' ? design.bg.color : 'rgba(0,0,0,0.4)')} 60%, transparent)` }}>
+            <button style={{ background: design.accent, color: accentContrast, borderRadius: btnRadius, padding: '8px 20px', fontWeight: 700, fontSize: 13 }}>
+              OK →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function DesignPreview({ design, questions, formTitle }: { design: FormDesign; questions: Question[]; formTitle: string }) {
   const tokens = getThemeTokens(design.theme)
   const btnRadius = getButtonRadius(design.buttonStyle)
@@ -318,11 +413,10 @@ function DesignPreview({ design, questions, formTitle }: { design: FormDesign; q
   const previewQuestion = questions[0] ?? null
 
   return (
-    <div className="flex-1 overflow-hidden flex flex-col bg-[#0a0a0a]">
-      <div className="px-4 py-3 border-b border-[#1a1a1a] flex items-center gap-2">
-        <span className="text-xs text-[#555]">Live preview</span>
-        <span className="text-xs text-[#333]">—</span>
-        <span className="text-xs text-[#444]">{design.font} · {design.theme} · {design.buttonStyle}</span>
+    <div className="flex-1 overflow-hidden flex flex-col bg-[#080808]">
+      <div className="px-4 py-2.5 border-b border-white/[0.06] flex items-center gap-2">
+        <span className="text-[11px] font-medium text-[#444] uppercase tracking-wider">Design Preview</span>
+        <span className="text-[11px] text-[#2a2a2a] ml-1">{design.font} · {design.theme} · {design.buttonStyle}</span>
       </div>
       <div className="flex-1 overflow-hidden relative" style={{ fontFamily: `'${design.font}', sans-serif` }}>
         <div className="absolute inset-0"
@@ -400,7 +494,7 @@ function DesignPreview({ design, questions, formTitle }: { design: FormDesign; q
 function SettingsField({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-xs text-[#555] uppercase tracking-wider font-medium mb-2">{label}</label>
+      <label className="block text-xs text-[#444] uppercase tracking-wider font-medium mb-2">{label}</label>
       {children}
     </div>
   )
@@ -427,45 +521,45 @@ function QuestionEditor({ question, onChange }: { question: Question; onChange: 
 
   return (
     <motion.div key={question.id} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.18 }} className="max-w-2xl mx-auto p-8">
-      <div className="inline-flex items-center gap-1.5 bg-[#1a1a1a] border border-[#2a2a2a] px-3 py-1.5 rounded-lg text-xs text-[#888] mb-6">
-        <Icon className="w-3.5 h-3.5 text-[#facc15]" />{typeLabel(question.type)}
+      transition={{ duration: 0.18 }} className="max-w-xl mx-auto p-8">
+      <div className="inline-flex items-center gap-1.5 bg-white/[0.05] border border-white/[0.08] px-3 py-1.5 rounded-lg text-xs text-[#777] mb-6">
+        <Icon className="w-3.5 h-3.5 text-white" />{typeLabel(question.type)}
       </div>
 
       <div className="space-y-4 mb-5">
         <SettingsField label="Question">
           <textarea value={question.title} onChange={e => onChange({ title: e.target.value })}
             rows={2} placeholder="Type your question…"
-            className="w-full bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl px-4 py-3 text-sm text-white placeholder:text-[#333] focus:border-[#facc15] transition-colors resize-none" />
+            className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl px-4 py-3 text-sm text-white placeholder:text-[#2a2a2a] focus:border-white/30 transition-colors resize-none" />
         </SettingsField>
-        <SettingsField label={<>Description <span className="text-[#333] normal-case">(optional)</span></> as unknown as string}>
+        <SettingsField label={'Description (optional)'}>
           <textarea value={question.description ?? ''} onChange={e => onChange({ description: e.target.value })}
             rows={2} placeholder="Add context for the respondent…"
-            className="w-full bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl px-4 py-3 text-sm text-white placeholder:text-[#333] focus:border-[#facc15] transition-colors resize-none" />
+            className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl px-4 py-3 text-sm text-white placeholder:text-[#2a2a2a] focus:border-white/30 transition-colors resize-none" />
         </SettingsField>
       </div>
 
       {/* Required toggle */}
-      <div className="flex items-center justify-between p-4 bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl mb-5">
+      <div className="flex items-center justify-between p-4 bg-white/[0.03] border border-white/[0.07] rounded-xl mb-5">
         <div>
           <p className="text-sm font-medium">Required</p>
-          <p className="text-xs text-[#555] mt-0.5">Must be answered before continuing</p>
+          <p className="text-xs text-[#444] mt-0.5">Must be answered before continuing</p>
         </div>
         <button onClick={() => onChange({ required: !question.required })}
-          className={`relative w-11 h-6 rounded-full transition-colors ${question.required ? 'bg-[#facc15]' : 'bg-[#2a2a2a]'}`}>
-          <span className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-all ${question.required ? 'left-6' : 'left-1'}`} />
+          className={`relative w-11 h-6 rounded-full transition-colors ${question.required ? 'bg-white' : 'bg-white/10'}`}>
+          <span className={`absolute top-1 w-4 h-4 rounded-full shadow transition-all ${question.required ? 'left-6 bg-black' : 'left-1 bg-white/40'}`} />
         </button>
       </div>
 
       {/* Type-specific settings */}
       {(hasPlaceholder || hasMaxLength || hasMinMax) && (
-        <div className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl p-4 mb-5 space-y-4">
-          <p className="text-xs font-semibold text-[#555] uppercase tracking-wider">Settings</p>
+        <div className="bg-white/[0.03] border border-white/[0.07] rounded-xl p-4 mb-5 space-y-4">
+          <p className="text-xs font-semibold text-[#444] uppercase tracking-wider">Settings</p>
           {hasPlaceholder && (
             <SettingsField label="Placeholder text">
               <input value={settings.placeholder ?? ''} onChange={e => setSettings({ placeholder: e.target.value })}
                 placeholder="e.g. Type your answer here…"
-                className="w-full bg-[#111] border border-[#2a2a2a] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#444] focus:border-[#facc15] transition-colors" />
+                className="w-full bg-black/30 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#333] focus:border-white/30 transition-colors" />
             </SettingsField>
           )}
           {hasMaxLength && (
@@ -473,7 +567,7 @@ function QuestionEditor({ question, onChange }: { question: Question; onChange: 
               <input type="number" min={1} value={settings.max_length ?? ''}
                 onChange={e => setSettings({ max_length: e.target.value ? Number(e.target.value) : undefined })}
                 placeholder="No limit"
-                className="w-32 bg-[#111] border border-[#2a2a2a] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#444] focus:border-[#facc15] transition-colors" />
+                className="w-32 bg-black/30 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#333] focus:border-white/30 transition-colors" />
             </SettingsField>
           )}
           {hasMinMax && (
@@ -482,13 +576,13 @@ function QuestionEditor({ question, onChange }: { question: Question; onChange: 
                 <input type="number" value={settings.min ?? ''}
                   onChange={e => setSettings({ min: e.target.value ? Number(e.target.value) : undefined })}
                   placeholder="None"
-                  className="w-28 bg-[#111] border border-[#2a2a2a] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#444] focus:border-[#facc15] transition-colors" />
+                  className="w-28 bg-black/30 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#333] focus:border-white/30 transition-colors" />
               </SettingsField>
               <SettingsField label="Max value">
                 <input type="number" value={settings.max ?? ''}
                   onChange={e => setSettings({ max: e.target.value ? Number(e.target.value) : undefined })}
                   placeholder="None"
-                  className="w-28 bg-[#111] border border-[#2a2a2a] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#444] focus:border-[#facc15] transition-colors" />
+                  className="w-28 bg-black/30 border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#333] focus:border-white/30 transition-colors" />
               </SettingsField>
             </div>
           )}
@@ -498,27 +592,27 @@ function QuestionEditor({ question, onChange }: { question: Question; onChange: 
       {/* Options editor (multiple choice + dropdown) */}
       {hasOptions && (
         <div className="mb-5">
-          <label className="block text-xs text-[#555] uppercase tracking-wider font-medium mb-3">Options</label>
+          <label className="block text-xs text-[#444] uppercase tracking-wider font-medium mb-3">Options</label>
           <div className="space-y-2">
             <AnimatePresence initial={false}>
               {(question.options ?? []).map((opt, i) => (
                 <motion.div key={i} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}
                   exit={{ opacity: 0, height: 0 }} className="flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full border border-[#333] flex items-center justify-center text-xs text-[#555] flex-shrink-0">
+                  <span className="w-6 h-6 rounded-full border border-white/10 flex items-center justify-center text-xs text-[#444] flex-shrink-0">
                     {String.fromCharCode(65 + i)}
                   </span>
                   <input value={opt} onChange={e => updateOption(i, e.target.value)}
-                    className="flex-1 bg-[#1a1a1a] border border-[#2a2a2a] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#444] focus:border-[#facc15] transition-colors" />
+                    className="flex-1 bg-white/[0.04] border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#333] focus:border-white/30 transition-colors" />
                   {(question.options?.length ?? 0) > 1 && (
                     <button onClick={() => removeOption(i)}
-                      className="p-1.5 text-[#555] hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-colors">
+                      className="p-1.5 text-[#444] hover:text-red-400 hover:bg-red-400/10 rounded-lg transition-colors">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   )}
                 </motion.div>
               ))}
             </AnimatePresence>
-            <button onClick={addOption} className="flex items-center gap-2 text-xs text-[#facc15] hover:text-[#fbbf24] mt-1 transition-colors">
+            <button onClick={addOption} className="flex items-center gap-2 text-xs text-white/50 hover:text-white mt-1 transition-colors">
               <Plus className="w-3.5 h-3.5" /> Add option
             </button>
           </div>
@@ -526,23 +620,23 @@ function QuestionEditor({ question, onChange }: { question: Question; onChange: 
       )}
 
       {question.type === 'rating' && (
-        <div className="p-4 bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl">
-          <p className="text-xs text-[#555] mb-3">Scale preview (1–5)</p>
+        <div className="p-4 bg-white/[0.03] border border-white/[0.07] rounded-xl">
+          <p className="text-xs text-[#444] mb-3">Scale preview (1–5)</p>
           <div className="flex gap-2">
             {[1,2,3,4,5].map(n => (
-              <div key={n} className="w-10 h-10 border border-[#333] rounded-xl flex items-center justify-center text-sm text-[#555]">{n}</div>
+              <div key={n} className="w-10 h-10 border border-white/10 rounded-xl flex items-center justify-center text-sm text-[#444]">{n}</div>
             ))}
           </div>
         </div>
       )}
 
       {question.type === 'yes_no' && (
-        <div className="p-4 bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl">
-          <p className="text-xs text-[#555] mb-3">Respondent sees</p>
+        <div className="p-4 bg-white/[0.03] border border-white/[0.07] rounded-xl">
+          <p className="text-xs text-[#444] mb-3">Respondent sees</p>
           <div className="flex gap-3">
             {['Yes', 'No'].map(opt => (
-              <div key={opt} className="flex items-center gap-2 px-4 py-2 border border-[#333] rounded-xl text-sm text-[#777]">
-                {opt === 'Yes' ? <Check className="w-4 h-4 text-green-400" /> : <span className="text-red-400">✕</span>}
+              <div key={opt} className="flex items-center gap-2 px-4 py-2 border border-white/10 rounded-xl text-sm text-[#666]">
+                {opt === 'Yes' ? <Check className="w-4 h-4 text-emerald-400" /> : <span className="text-red-400">✕</span>}
                 {opt}
               </div>
             ))}

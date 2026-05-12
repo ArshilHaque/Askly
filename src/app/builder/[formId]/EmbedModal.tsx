@@ -22,12 +22,12 @@ function CodeBlock({ code, onCopy }: { code: string; onCopy: () => void }) {
   }
   return (
     <div className="relative group">
-      <pre className="bg-[#0a0a0a] border border-[#2a2a2a] rounded-xl p-4 text-xs text-[#aaa] font-mono overflow-x-auto whitespace-pre-wrap break-all leading-relaxed">
+      <pre className="bg-black/40 border border-white/[0.07] rounded-xl p-4 text-xs text-[#888] font-mono overflow-x-auto whitespace-pre-wrap break-all leading-relaxed">
         {code}
       </pre>
       <button onClick={copy}
-        className="absolute top-2.5 right-2.5 flex items-center gap-1.5 bg-[#1a1a1a] border border-[#2a2a2a] hover:border-[#facc15] px-2.5 py-1.5 rounded-lg text-xs text-[#888] hover:text-white transition-all">
-        {copied ? <Check className="w-3 h-3 text-green-400" /> : <Copy className="w-3 h-3" />}
+        className="absolute top-2.5 right-2.5 flex items-center gap-1.5 bg-white/[0.05] border border-white/[0.1] hover:border-white/30 px-2.5 py-1.5 rounded-lg text-xs text-[#666] hover:text-white transition-all">
+        {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
         {copied ? 'Copied!' : 'Copy'}
       </button>
     </div>
@@ -61,29 +61,29 @@ export default function EmbedModal({ form, onClose }: { form: Form; onClose: () 
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
       onClick={e => e.target === e.currentTarget && onClose()}>
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 10 }}
         transition={{ duration: 0.2 }}
-        className="bg-[#141414] border border-[#2a2a2a] rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl"
+        className="bg-[#111] border border-white/[0.08] rounded-2xl w-full max-w-lg overflow-hidden shadow-2xl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-[#1e1e1e]">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
           <h2 className="font-semibold text-sm">Share &amp; Embed</h2>
-          <button onClick={onClose} className="p-1.5 text-[#666] hover:text-white hover:bg-[#222] rounded-lg transition-colors">
+          <button onClick={onClose} className="p-1.5 text-[#444] hover:text-white hover:bg-white/[0.05] rounded-lg transition-colors">
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-[#1e1e1e]">
+        <div className="flex border-b border-white/[0.06]">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button key={id} onClick={() => setTab(id)}
               className={`flex items-center gap-2 flex-1 justify-center py-3 text-xs font-medium transition-colors border-b-2 ${
-                tab === id ? 'border-[#facc15] text-[#facc15]' : 'border-transparent text-[#666] hover:text-white'
+                tab === id ? 'border-white text-white' : 'border-transparent text-[#555] hover:text-white'
               }`}>
               <Icon className="w-3.5 h-3.5" />{label}
             </button>
@@ -94,17 +94,17 @@ export default function EmbedModal({ form, onClose }: { form: Form; onClose: () 
           {/* ── Link tab ── */}
           {tab === 'link' && (
             <div className="space-y-4">
-              <p className="text-xs text-[#888]">Share this link with anyone to let them fill out your form.</p>
+              <p className="text-xs text-[#555]">Share this link with anyone to let them fill out your form.</p>
               <div className="flex gap-2">
                 <input readOnly value={formUrl}
-                  className="flex-1 bg-[#0a0a0a] border border-[#2a2a2a] rounded-xl px-3 py-2.5 text-sm text-[#ccc] font-mono" />
+                  className="flex-1 bg-black/30 border border-white/[0.07] rounded-xl px-3 py-2.5 text-sm text-[#888] font-mono" />
                 <button onClick={() => { navigator.clipboard.writeText(formUrl); toast.success('Link copied!') }}
-                  className="flex items-center gap-1.5 bg-[#facc15] text-black font-semibold px-4 py-2.5 rounded-xl text-xs hover:bg-[#fbbf24] transition-colors">
+                  className="flex items-center gap-1.5 bg-white text-black font-semibold px-4 py-2.5 rounded-xl text-xs hover:bg-[#f0f0f0] transition-colors">
                   <Copy className="w-3.5 h-3.5" /> Copy
                 </button>
               </div>
               <a href={formUrl} target="_blank" rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs text-[#facc15] hover:underline">
+                className="inline-flex items-center gap-1.5 text-xs text-white/40 hover:text-white transition-colors">
                 Open in new tab →
               </a>
             </div>
@@ -113,14 +113,14 @@ export default function EmbedModal({ form, onClose }: { form: Form; onClose: () 
           {/* ── Embed tab ── */}
           {tab === 'embed' && (
             <div className="space-y-4">
-              <p className="text-xs text-[#888]">Paste this code anywhere in your HTML to embed the form.</p>
+              <p className="text-xs text-[#555]">Paste this code anywhere in your HTML to embed the form.</p>
               <div>
-                <p className="text-xs text-[#666] mb-2 font-medium">Height</p>
+                <p className="text-xs text-[#444] mb-2 font-medium">Height</p>
                 <div className="flex gap-2">
                   {SIZES.map(s => (
                     <button key={s.value} onClick={() => setSize(s.value)}
                       className={`flex-1 py-2 rounded-lg text-xs font-medium border transition-all ${
-                        size === s.value ? 'border-[#facc15] bg-[#facc15]/10 text-[#facc15]' : 'border-[#2a2a2a] text-[#888] hover:border-[#3a3a3a]'
+                        size === s.value ? 'border-white/30 bg-white/10 text-white' : 'border-white/[0.07] text-[#555] hover:border-white/[0.14]'
                       }`}>
                       {s.label}
                     </button>
@@ -134,36 +134,36 @@ export default function EmbedModal({ form, onClose }: { form: Form; onClose: () 
           {/* ── Popup tab ── */}
           {tab === 'popup' && (
             <div className="space-y-4">
-              <p className="text-xs text-[#888]">Add a floating button that opens your form in a lightbox.</p>
+              <p className="text-xs text-[#555]">Add a floating button that opens your form in a lightbox.</p>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-[#666] mb-1.5">Button label</label>
+                  <label className="block text-xs text-[#444] mb-1.5">Button label</label>
                   <input value={popupLabel} onChange={e => setPopupLabel(e.target.value)}
-                    className="w-full bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#444] focus:border-[#facc15] transition-colors" />
+                    className="w-full bg-black/30 border border-white/[0.07] rounded-lg px-3 py-2 text-sm text-white placeholder:text-[#333] focus:border-white/30 transition-colors outline-none" />
                 </div>
                 <div>
-                  <label className="block text-xs text-[#666] mb-1.5">Button color</label>
+                  <label className="block text-xs text-[#444] mb-1.5">Button color</label>
                   <div className="flex items-center gap-2">
-                    <label className="relative w-9 h-9 rounded-lg border border-[#2a2a2a] overflow-hidden cursor-pointer hover:border-[#facc15] transition-colors">
+                    <label className="relative w-9 h-9 rounded-lg border border-white/[0.08] overflow-hidden cursor-pointer hover:border-white/30 transition-colors">
                       <div style={{ background: popupColor }} className="absolute inset-0" />
                       <input type="color" value={popupColor} onChange={e => setPopupColor(e.target.value)}
                         className="absolute -inset-3 w-16 h-16 opacity-0 cursor-pointer" />
                     </label>
                     <input type="text" value={popupColor}
                       onChange={e => { if (/^#[0-9a-fA-F]{0,6}$/.test(e.target.value)) setPopupColor(e.target.value) }}
-                      className="flex-1 bg-[#0a0a0a] border border-[#2a2a2a] rounded-lg px-2 py-2 text-xs text-white font-mono focus:border-[#facc15] transition-colors" />
+                      className="flex-1 bg-black/30 border border-white/[0.07] rounded-lg px-2 py-2 text-xs text-white font-mono focus:border-white/30 transition-colors outline-none" />
                   </div>
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs text-[#666] mb-1.5">Position</label>
+                <label className="block text-xs text-[#444] mb-1.5">Position</label>
                 <div className="grid grid-cols-3 gap-2">
                   {(['bottom-right','bottom-left','bottom-center'] as const).map(pos => (
                     <button key={pos} onClick={() => setPopupPosition(pos)}
                       className={`py-2 rounded-lg text-xs border transition-all capitalize ${
-                        popupPosition === pos ? 'border-[#facc15] bg-[#facc15]/10 text-[#facc15]' : 'border-[#2a2a2a] text-[#888] hover:border-[#3a3a3a]'
+                        popupPosition === pos ? 'border-white/30 bg-white/10 text-white' : 'border-white/[0.07] text-[#555] hover:border-white/[0.14]'
                       }`}>
                       {pos.replace('bottom-', '')}
                     </button>
@@ -172,8 +172,8 @@ export default function EmbedModal({ form, onClose }: { form: Form; onClose: () 
               </div>
 
               {/* Button preview */}
-              <div className="relative bg-[#0a0a0a] border border-[#1e1e1e] rounded-xl h-24 overflow-hidden">
-                <p className="absolute top-2 left-3 text-xs text-[#444]">Preview</p>
+              <div className="relative bg-black/30 border border-white/[0.06] rounded-xl h-24 overflow-hidden">
+                <p className="absolute top-2 left-3 text-xs text-[#333]">Preview</p>
                 <button
                   style={{ ...positionStyles[popupPosition], background: popupColor, color: '#000', position: 'absolute', padding: '8px 16px', borderRadius: 8, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' }}>
                   {popupLabel || 'Open form'}
