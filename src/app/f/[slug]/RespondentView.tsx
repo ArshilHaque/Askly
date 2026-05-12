@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { createClient } from '@/lib/supabase/client'
@@ -32,9 +32,13 @@ export default function RespondentView({ form, questions }: { form: Form; questi
   const isLast = index === questions.length - 1
   const progress = questions.length > 0 ? (index / questions.length) * 100 : 0
 
+  const answersRef = useRef(answers)
+  answersRef.current = answers
+
   const advance = useCallback(async () => {
     if (!current) return
-    if (current.required && !answers[current.id]?.trim()) {
+    const latestAnswers = answersRef.current
+    if (current.required && !latestAnswers[current.id]?.trim()) {
       setError('This question is required'); return
     }
     setError('')
@@ -51,24 +55,28 @@ export default function RespondentView({ form, questions }: { form: Form; questi
     }
 
     const toInsert = questions
-      .filter(q => answers[q.id] !== undefined)
-      .map(q => ({ response_id: response.id, question_id: q.id, value: answers[q.id] ?? '' }))
+      .filter(q => latestAnswers[q.id] !== undefined)
+      .map(q => ({ response_id: response.id, question_id: q.id, value: latestAnswers[q.id] ?? '' }))
 
     if (toInsert.length > 0) await supabase.from('answers').insert(toInsert)
 
     setSubmitted(true)
     setSubmitting(false)
-  }, [current, answers, isLast, form.id, questions])
+  }, [current, isLast, form.id, questions])
+
+  const advanceRef = useRef(advance)
+  advanceRef.current = advance
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key !== 'Enter' || e.shiftKey) return
-      if ((e.target as HTMLElement).tagName === 'TEXTAREA') return
-      e.preventDefault(); advance()
+      const tag = (e.target as HTMLElement).tagName
+      if (tag === 'TEXTAREA' || tag === 'BUTTON') return
+      e.preventDefault(); advanceRef.current()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [advance])
+  }, [])
 
   const containerStyle = isImageBg
     ? { backgroundImage: bgStyle as string, backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'fixed' }
