@@ -87,16 +87,17 @@ export default function RespondentView({ form, questions }: { form: Form; questi
 
     setSubmitting(true)
     const supabase = createClient()
-    const { data: response, error: respErr } = await supabase
-      .from('responses').insert({ form_id: form.id }).select().single()
+    const responseId = crypto.randomUUID()
+    const { error: respErr } = await supabase
+      .from('responses').insert({ id: responseId, form_id: form.id })
 
-    if (respErr || !response) {
+    if (respErr) {
       setError('Failed to submit. Please try again.'); setSubmitting(false); return
     }
 
     const toInsert = questions
       .filter(q => latestAnswers[q.id] !== undefined)
-      .map(q => ({ response_id: response.id, question_id: q.id, value: latestAnswers[q.id] ?? '' }))
+      .map(q => ({ response_id: responseId, question_id: q.id, value: latestAnswers[q.id] ?? '' }))
 
     if (toInsert.length > 0) await supabase.from('answers').insert(toInsert)
 
